@@ -6,11 +6,13 @@ const prisma = new PrismaClient();
 const suffix = Date.now().toString(36);
 const tableNumber = `E2E-${suffix}`;
 const itemName = `E2E Espresso ${suffix}`;
+const adminEmail = `e2e-admin-${suffix}@test.local`;
 
 let tableId: string;
 let tableToken: string;
 let categoryId: string;
 let menuItemId: string;
+let staffUserId: string;
 
 test.beforeAll(async () => {
   const category = await prisma.menuCategory.create({
@@ -34,6 +36,17 @@ test.beforeAll(async () => {
   });
   tableId = table.id;
   tableToken = token;
+
+  const bcrypt = (await import("bcryptjs")).default;
+  const staff = await prisma.user.create({
+    data: {
+      email: adminEmail,
+      name: "E2E Admin",
+      role: "ADMIN",
+      passwordHash: await bcrypt.hash("Password123!", 12),
+    },
+  });
+  staffUserId = staff.id;
 });
 
 test.afterAll(async () => {
@@ -58,6 +71,7 @@ test.afterAll(async () => {
     await prisma.idempotencyKey.deleteMany({ where: { sessionId: { in: sessionIds } } });
     await prisma.assistanceRequest.deleteMany({ where: { tableId } });
     await prisma.diningSession.deleteMany({ where: { tableId } });
+    await prisma.user.delete({ where: { id: staffUserId } });
     await prisma.cafeTable.delete({ where: { id: tableId } });
     await prisma.menuItem.delete({ where: { id: menuItemId } });
     await prisma.menuCategory.delete({ where: { id: categoryId } });
@@ -123,6 +137,30 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
   await expect(page.getByRole("heading", { name: "Your order" })).toBeVisible();
   await expect(page.getByText(itemName).first()).toBeVisible();
   await expect(page.getByText("Ordered", { exact: true }).first()).toBeVisible();
+
+  // Staff status changes reach the customer over the socket and announce once.
+  const login = await request.post("/api/auth/login", {
+    data: { email: adminEmail, password: "Password123!" },
+  });
+  expect(login.ok()).toBeTruthy();
+  const headers = { Authorization: `Bearer ${(await login.json()).token}` };
+  const item = await prisma.orderItem.findFirstOrThrow({ where: { order: { tableId } } });
+
+  for (const status of ["PREPARING", "READY"]) {
+    const res = await request.patch(`/api/staff/order-items/${item.id}/status`, {
+      data: { status },
+      headers,
+    });
+    expect(res.ok()).toBeTruthy();
+  }
+  await expect(page.getByText(`${itemName} is ready`)).toBeVisible({ timeout: 15_000 });
+
+  const served = await request.patch(`/api/staff/order-items/${item.id}/status`, {
+    data: { status: "SERVED" },
+    headers,
+  });
+  expect(served.ok()).toBeTruthy();
+  await expect(page.getByText(`${itemName} was served`)).toBeVisible({ timeout: 15_000 });
 
   const ordersOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth
