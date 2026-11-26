@@ -25,6 +25,7 @@ interface AuditLog {
   id: string;
   action: string;
   entityType: string;
+  actor?: { email: string } | null;
   createdAt: string;
 }
 
@@ -111,6 +112,8 @@ export function AdminPage() {
     roundingEnabled: "true",
     upiId: "",
   });
+  const [auditAction, setAuditAction] = useState("");
+  const [auditActor, setAuditActor] = useState("");
 
   const createUser = useMutation({
     mutationFn: () => api.post("/staff/admin/users", newUser),
@@ -171,6 +174,14 @@ export function AdminPage() {
       queryClient.invalidateQueries({ queryKey: ["menu"] });
     },
   });
+
+  const actionFilter = auditAction.trim().toLowerCase();
+  const actorFilter = auditActor.trim().toLowerCase();
+  const filteredAudit = (audit?.logs ?? []).filter(
+    (l) =>
+      l.action.toLowerCase().includes(actionFilter) &&
+      (l.actor?.email ?? "System").toLowerCase().includes(actorFilter)
+  );
 
   return (
     <div className="min-h-screen bg-cream">
@@ -440,18 +451,37 @@ export function AdminPage() {
               <ClipboardIcon size={14} />
               <span>Audit log</span>
             </h2>
+            <div className="card grid gap-2 p-3 sm:grid-cols-2">
+              <input
+                className="input"
+                aria-label="Filter by action"
+                placeholder="Filter by action"
+                value={auditAction}
+                onChange={(e) => setAuditAction(e.target.value)}
+              />
+              <input
+                className="input"
+                aria-label="Filter by actor"
+                placeholder="Filter by actor"
+                value={auditActor}
+                onChange={(e) => setAuditActor(e.target.value)}
+              />
+            </div>
             <div className="card divide-y divide-line overflow-hidden">
-              {audit?.logs.map((l) => (
+              {filteredAudit.map((l) => (
                 <div key={l.id} className="flex items-center justify-between gap-3 p-3 text-sm">
                   <div className="min-w-0">
                     <div className="truncate font-semibold">{l.action}</div>
                     <div className="truncate text-muted">{l.entityType}</div>
+                    <div className="truncate text-muted">{l.actor?.email ?? "System"}</div>
                   </div>
                   <div className="num shrink-0 text-xs text-muted">{new Date(l.createdAt).toLocaleString()}</div>
                 </div>
               ))}
-              {audit && audit.logs.length === 0 && (
-                <div className="p-4 text-sm text-muted">No activity recorded yet.</div>
+              {audit && filteredAudit.length === 0 && (
+                <div className="p-4 text-sm text-muted">
+                  {audit.logs.length === 0 ? "No activity recorded yet." : "No matching activity."}
+                </div>
               )}
             </div>
           </section>

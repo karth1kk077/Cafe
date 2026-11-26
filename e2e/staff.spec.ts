@@ -1,5 +1,7 @@
+import "dotenv/config";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { PrismaClient } from "@prisma/client";
+import jwt from "jsonwebtoken";
 
 const prisma = new PrismaClient();
 const password = "Password123!";
@@ -14,10 +16,15 @@ interface Fixture {
   itemName: string;
 }
 
-async function staffToken(request: APIRequestContext, email: string): Promise<string> {
-  const response = await request.post("/api/auth/login", { data: { email, password } });
-  expect(response.ok()).toBeTruthy();
-  return (await response.json()).token as string;
+async function staffToken(email: string): Promise<string> {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error("JWT_SECRET is required for E2E staff tokens");
+  const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+  return jwt.sign(
+    { id: user.id, email: user.email, role: user.role, name: user.name },
+    secret,
+    { expiresIn: "12h" }
+  );
 }
 
 async function createFixture(): Promise<Fixture> {
@@ -132,7 +139,7 @@ test.describe("staff surfaces", () => {
 
   test("kitchen advances one dish from queued to ready", async ({ page, request }) => {
     test.setTimeout(90_000);
-    const admin = await staffToken(request, "admin@cafe.local");
+    const admin = await staffToken("admin@cafe.local");
     const opened = await request.post(`/api/staff/tables/${fixture.tableId}/sessions`, {
       headers: { Authorization: `Bearer ${admin}` },
     });
@@ -177,7 +184,7 @@ test.describe("staff surfaces", () => {
     await expect(sheet).toBeHidden();
 
     await placeOrder(request, fixture, await customerToken(request, fixture));
-    const chef = await staffToken(request, "chef@cafe.local");
+    const chef = await staffToken("chef@cafe.local");
     const itemId = await orderedItemId(fixture);
     for (const status of ["PREPARING", "READY"]) {
       const changed = await request.patch(`/api/staff/order-items/${itemId}/status`, {
@@ -217,7 +224,7 @@ test.describe("staff surfaces", () => {
       .toBe("CLOSED");
   });
 
-  test("admin marks a dish 86 and saves café settings", async ({ page, request }) => {
+  test("admin marks a dish 86 and saves café settings", async ({ page }) => {
     test.setTimeout(90_000);
     const original = await prisma.settings.findUniqueOrThrow({ where: { id: "singleton" } });
     try {
@@ -268,5 +275,93 @@ test.describe("staff surfaces", () => {
       headers: { Authorization: `Bearer ${token}` },
     });
     expect(response.status()).toBe(403);
+  });
+
+  test("waiter resolves an assistance request from the dashboard", async ({ page, request }) => {
+    test.setTimeout(90_000);
+    const admin = await staffToken("admin@cafe.local");
+    const opened = await request.post(`/api/staff/tables/${fixture.tableId}/sessions`, {
+      headers: { Authorization: `Bearer ${admin}` },
+    });
+    expect(opened.ok()).toBeTruthy();
+    const sessionId = ((await opened.json()).session as { id: string }).id;
+    const message = `Need help ${fixture.suffix}`;
+    const help = await request.post(`/api/public/sessions/${sessionId}/assistance`, {
+      headers: { "x-session-token": await customerToken(request, fixture) },
+      data: { message },
+    });
+    expect(help.ok()).toBeTruthy();
+    const requestId = ((await help.json()).request as { id: string }).id;
+
+    await signIn(page, "waiter@cafe.local");
+    const banner = page.getByText(`Assistance — Table ${fixture.tableNumber}`).locator("../..");
+    await expect(banner).toBeVisible();
+    await expect(banner).toContainText(message);
+    await banner.getByRole("button", { name: "Resolve" }).click();
+    await expect(banner).toBeHidden();
+    await expect
+      .poll(async () => (await prisma.assistanceRequest.findUniqueOrThrow({ where: { id: requestId } })).status)
+      .toBe("RESOLVED");
+  });
+
+  test("admin filters the audit log by action and actor", async ({ page, request }) => {
+    test.setTimeout(90_000);
+    const admin = await staffToken("admin@cafe.local");
+    const waiter = await staffToken("waiter@cafe.local");
+    const tempEmail = `e2e-audit-${fixture.suffix}@test.local`;
+    let tempUserId: string | undefined;
+    try {
+      const created = await request.post("/api/staff/admin/users", {
+        headers: { Authorization: `Bearer ${admin}` },
+        data: { name: "E2E Audit", email: tempEmail, password, role: "WAITER" },
+      });
+      expect(created.ok()).toBeTruthy();
+      tempUserId = ((await created.json()).user as { id: string }).id;
+      const tempUserToken = await staffToken(tempEmail);
+      const openedByTempUser = await request.post(`/api/staff/tables/${fixture.tableId}/sessions`, {
+        headers: { Authorization: `Bearer ${tempUserToken}` },
+      });
+      expect(openedByTempUser.ok()).toBeTruthy();
+      const tempSessionId = ((await openedByTempUser.json()).session as { id: string }).id;
+      const closedByTempUser = await request.post(`/api/staff/sessions/${tempSessionId}/close`, {
+        headers: { Authorization: `Bearer ${tempUserToken}` },
+        data: {},
+      });
+      expect(closedByTempUser.ok()).toBeTruthy();
+      const opened = await request.post(`/api/staff/tables/${fixture.tableId}/sessions`, {
+        headers: { Authorization: `Bearer ${waiter}` },
+      });
+      expect(opened.ok()).toBeTruthy();
+
+      await signIn(page, "admin@cafe.local");
+      await page.getByRole("button", { name: "Audit", exact: true }).click();
+      const tempRow = page
+        .getByText("SESSION_OPENED", { exact: true })
+        .locator("..")
+        .filter({ hasText: tempEmail })
+        .first();
+      await expect(tempRow).toContainText("SESSION_OPENED");
+
+      await page.getByLabel("Filter by action").fill("USER_CREATED");
+      await expect(tempRow).toBeHidden();
+      await expect(page.getByText("USER_CREATED", { exact: true }).first()).toBeVisible();
+
+      await page.getByLabel("Filter by action").fill("");
+      await page.getByLabel("Filter by actor").fill("waiter@cafe.local");
+      await expect(tempRow).toBeHidden();
+      await expect(page.getByText("SESSION_OPENED", { exact: true }).first()).toBeVisible();
+
+      await page.getByLabel("Filter by actor").fill("");
+      await page.getByLabel("Filter by action").fill("NO_SUCH_ACTION");
+      await expect(page.getByText(/no matching activity/i)).toBeVisible();
+    } finally {
+      if (tempUserId) {
+        await prisma.auditLog.deleteMany({
+          where: { OR: [{ entityId: tempUserId }, { actorId: tempUserId }] },
+        });
+        await prisma.diningSession.updateMany({ where: { openedBy: tempUserId }, data: { openedBy: null } });
+        await prisma.user.delete({ where: { id: tempUserId } });
+      }
+    }
   });
 });

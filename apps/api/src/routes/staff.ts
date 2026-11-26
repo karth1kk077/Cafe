@@ -460,7 +460,11 @@ staffRouter.get(
   authorize("ADMIN"),
   asyncHandler(async (req, res) => {
     const take = Math.min(Number(req.query.limit) || 50, 200);
-    const logs = await prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take });
+    const logs = await prisma.auditLog.findMany({
+      orderBy: { createdAt: "desc" },
+      take,
+      include: { actor: { select: { email: true } } },
+    });
     res.json({ logs });
   })
 );
