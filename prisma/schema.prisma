@@ -343,6 +343,7 @@ model BillLineItem {
 model Payment {
   id             String        @id @default(uuid()) @db.Uuid
   billId         String        @db.Uuid
+  idempotencyKey String?       @db.Uuid
   bill           Bill          @relation(fields: [billId], references: [id], onDelete: Restrict)
   amountMinor    Int
   method         PaymentMethod
@@ -353,6 +354,7 @@ model Payment {
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
+  @@unique([billId, idempotencyKey])
   @@index([billId, status])
 }
 
@@ -411,4 +413,11 @@ model Settings {
   // Optional UPI VPA (e.g. cafe@upi) used to build a customer payment deep link.
   upiId            String?
   updatedAt        DateTime @updatedAt
+}
+
+model RevokedStaffToken {
+  digest    String   @id
+  expiresAt DateTime
+
+  @@index([expiresAt])
 }

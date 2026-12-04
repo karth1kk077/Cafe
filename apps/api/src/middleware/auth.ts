@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
+import { createHash, randomUUID } from "node:crypto";
 import jwt from "jsonwebtoken";
 import { config } from "../config/index.js";
 import { ForbiddenError, UnauthorizedError } from "../lib/errors.js";
@@ -30,23 +31,36 @@ declare global {
 export const AUTH_COOKIE = "cafe_token";
 
 export function signToken(user: AuthUser): string {
-  return jwt.sign(user, config.JWT_SECRET, { expiresIn: "12h" });
+  return jwt.sign(user, config.JWT_SECRET, { expiresIn: "12h", jwtid: randomUUID() });
 }
 
-export function verifyToken(token: string): AuthUser {
-  return jwt.verify(token, config.JWT_SECRET) as AuthUser;
+export function verifyToken(token: string): AuthUser & { exp: number } {
+  return jwt.verify(token, config.JWT_SECRET) as AuthUser & { exp: number };
+}
+
+export function staffTokenDigest(token: string) {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+export function readStaffToken(req: Request): string | undefined {
+  const header = req.headers.authorization;
+  return header?.startsWith("Bearer ") ? header.slice(7) : req.cookies?.[AUTH_COOKIE];
+}
+
+export async function verifyStaffToken(token: string) {
+  const claims = verifyToken(token);
+  if (!claims?.id || !claims.role || !Number.isFinite(claims.exp)) throw new UnauthorizedError();
+  if (await prisma.revokedStaffToken.findUnique({ where: { digest: staffTokenDigest(token) } })) {
+    throw new UnauthorizedError();
+  }
+  return claims;
 }
 
 export async function authenticate(req: Request, _res: Response, next: NextFunction): Promise<void> {
   try {
-    const header = req.headers.authorization;
-    let token: string | undefined;
-    if (header?.startsWith("Bearer ")) token = header.slice(7);
-    else if (req.cookies?.[AUTH_COOKIE]) token = req.cookies[AUTH_COOKIE];
-
+    const token = readStaffToken(req);
     if (!token) throw new UnauthorizedError();
-    const claims = verifyToken(token);
-    if (!claims?.id || !claims.role) throw new UnauthorizedError("Invalid token payload");
+    const claims = await verifyStaffToken(token);
 
     // Re-check the account on every request: a deactivated staff member or a
     // changed role must take effect immediately, not in up to 12 hours.

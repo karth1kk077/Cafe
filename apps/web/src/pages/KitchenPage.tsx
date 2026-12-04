@@ -104,7 +104,7 @@ export function KitchenPage() {
 
   const { data, refetch } = useQuery<{ orders: KitchenOrder[] }>({
     queryKey: ["kitchen-orders"],
-    queryFn: () => api.get("/staff/orders"),
+    queryFn: () => api.get("/staff/orders/active"),
     refetchInterval: 60000,
   });
 
@@ -206,7 +206,7 @@ export function KitchenPage() {
               <button
                 className="btn btn-ghost btn-icon !min-h-10 !border-white/20 !bg-white/10 !text-white"
                 aria-label="Sign out"
-                onClick={() => { logout(); location.href = "/login"; }}
+                onClick={() => { void logout().then(() => { location.href = "/login"; }); }}
               >
                 <LogOutIcon size={17} />
               </button>

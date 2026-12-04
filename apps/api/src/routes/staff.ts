@@ -7,6 +7,7 @@ import {
   PaymentRecordSchema,
   UpdateOrderItemStatusSchema,
   CancelOrderItemSchema,
+  OrderStatusSchema,
 } from "@cafe/shared";
 import { asyncHandler } from "../lib/asyncHandler.js";
 import { authenticate, authorize } from "../middleware/auth.js";
@@ -19,9 +20,10 @@ import {
   closeSession,
   reopenSession,
   getSessionDetail,
+  getStaffVisitCode,
   SELF_SERVICE_EMAIL,
 } from "../services/sessionService.js";
-import { listOrders, getOrder } from "../services/orderService.js";
+import { listActiveKitchenOrders, listOrders, getOrder } from "../services/orderService.js";
 import {
   cancelOrderItem,
   listReadyItems,
@@ -37,6 +39,10 @@ import {
   emitSessionClosed,
   emitSessionReopened,
   emitMenuUpdated,
+  emitSessionOpened,
+  emitBillUpdated,
+  emitAssistanceUpdated,
+  disconnectStaffUser,
 } from "../socket/index.js";
 import { z } from "zod";
 
@@ -179,16 +185,27 @@ staffRouter.post(
   authorize("WAITER", "ADMIN"),
   asyncHandler(async (req, res) => {
     const session = await openSession(String(req.params.tableId), req.user!);
+    emitSessionOpened({ sessionId: session.id }, session.id);
     res.status(201).json({ session });
   })
 );
 
-// One-tap confirmation for a customer-requested PENDING session.
+staffRouter.get(
+  "/sessions/:sessionId/visit-code",
+  authorize("WAITER", "ADMIN"),
+  asyncHandler(async (req, res) => {
+    const visitCode = await getStaffVisitCode(String(req.params.sessionId));
+    res.set("Cache-Control", "no-store").json({ visitCode });
+  })
+);
+
+// Confirm a PENDING session left by the previous ordering flow.
 staffRouter.post(
   "/sessions/:sessionId/confirm",
   authorize("WAITER", "ADMIN"),
   asyncHandler(async (req, res) => {
     const session = await confirmSession(String(req.params.sessionId), req.user!);
+    emitSessionOpened({ sessionId: session.id }, session.id);
     res.json({ session });
   })
 );
@@ -227,12 +244,23 @@ staffRouter.post(
 
 // ---- Orders (kitchen/waiter/admin) ----
 staffRouter.get(
+  "/orders/active",
+  authorize("KITCHEN", "WAITER", "ADMIN"),
+  asyncHandler(async (_req, res) => {
+    res.json({ orders: await listActiveKitchenOrders() });
+  })
+);
+
+staffRouter.get(
   "/orders",
   authorize("KITCHEN", "WAITER", "ADMIN"),
   asyncHandler(async (req, res) => {
-    const statusParam = typeof req.query.status === "string" ? req.query.status.split(",") : undefined;
-    const orders = await listOrders({ status: statusParam });
-    res.json({ orders });
+    const filter = z.object({
+      status: z.string().transform(value => value.split(",")).pipe(z.array(OrderStatusSchema)).optional(),
+      cursor: z.string().uuid().optional(),
+      limit: z.coerce.number().int().min(1).max(100).default(50),
+    }).parse(req.query);
+    res.json(await listOrders(filter));
   })
 );
 
@@ -293,6 +321,7 @@ staffRouter.post(
   asyncHandler(async (req, res) => {
     const body = z.object({ sessionId: z.string().uuid() }).parse(req.body);
     const bill = await generateBill(body.sessionId, req.user!);
+    emitBillUpdated(bill.sessionId);
     res.status(201).json({ bill });
   })
 );
@@ -316,6 +345,7 @@ staffRouter.post(
   asyncHandler(async (req, res) => {
     const body = PaymentRecordSchema.parse(req.body);
     const result = await recordPayment(body, req.user!);
+    if (!result.replayed) emitBillUpdated(result.bill.sessionId);
     res.status(201).json(result);
   })
 );
@@ -343,6 +373,7 @@ staffRouter.patch(
       where: { id: String(req.params.id) },
       data: { status: body.status, assignedTo: req.user!.id },
     });
+    emitAssistanceUpdated();
     res.json({ request });
   })
 );
@@ -443,6 +474,7 @@ staffRouter.patch(
       },
       select: { id: true, email: true, name: true, role: true, isActive: true },
     });
+    if (body.role !== undefined || body.isActive !== undefined || body.password) disconnectStaffUser(user.id);
     await prisma.auditLog.create({
       data: {
         actorId: req.user!.id,

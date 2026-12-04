@@ -8,11 +8,12 @@ import {
   type PublicMenuResponse,
   type PublicMenuItem,
   type TableResponse,
+  type VisitResponse,
 } from "../lib/api";
 import { SOCKET_EVENTS, getSocket } from "../lib/socket";
 import {
   saveSession, loadSession, loadCart, saveCart,
-  type PendingCheckout, type StoredCartLine, type StoredSession,
+  type PendingCheckout, type StoredCartLine,
 } from "../lib/session";
 import { haptic, HAPTIC_SUCCESS } from "../lib/haptics";
 import { BistroMenu } from "../components/customer/BistroMenu";
@@ -77,6 +78,8 @@ export function CustomerMenu() {
 function TableMenu({ tableCode }: { tableCode: string }) {
   const queryClient = useQueryClient();
   const [{ lines: cart, checkout }, setStoredCart] = useState(() => loadCart(tableCode));
+  const [session, setSession] = useState(() => loadSession(tableCode));
+  const [visitCode, setVisitCode] = useState("");
   const [customizing, setCustomizing] = useState<PublicMenuItem | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
@@ -104,24 +107,22 @@ function TableMenu({ tableCode }: { tableCode: string }) {
   } = useQuery<TableResponse>({
     queryKey: ["table", tableCode],
     queryFn: () => api.get(`/public/tables/${tableCode}`),
-    // Legacy PENDING sessions still flip to ACTIVE after a waiter confirms.
-    refetchInterval: (query) => (query.state.data?.session?.status === "PENDING" ? 5000 : false),
   });
 
-  // Keep the session token for the tracking screen. Never erase a stored token
-  // just because the table has no active session — that token still authorises
-  // read-only access to a recently closed bill.
-  const sessionToken = tableInfo?.sessionToken;
-  const trackedSessionId = tableInfo?.session?.id;
-  useEffect(() => {
-    if (!sessionToken || !trackedSessionId) return;
-    saveSession(tableCode, { token: sessionToken, sessionId: trackedSessionId });
-  }, [sessionToken, trackedSessionId, tableCode]);
+  const trackedSessionId = session?.sessionId;
+  const { data: visit, error: visitError } = useQuery<VisitResponse>({
+    queryKey: ["visit", trackedSessionId, session?.token],
+    enabled: !!session,
+    retry: false,
+    queryFn: () => api.get("/public/sessions/" + trackedSessionId, session?.token),
+    refetchInterval: (query) => query.state.data?.session.status === "CLOSED" ? false : 10000,
+  });
 
   useEffect(() => {
-    const token = tableInfo?.sessionToken ?? loadSession(tableCode)?.token ?? undefined;
+    const token = session?.token;
+    if (!token) return;
     const socket = getSocket(token);
-    const refreshTable = () => queryClient.invalidateQueries({ queryKey: ["table", tableCode] });
+    const refreshTable = () => queryClient.invalidateQueries({ queryKey: ["visit", trackedSessionId] });
     const refreshMenu = () => queryClient.invalidateQueries({ queryKey: ["menu"] });
     socket.on(SOCKET_EVENTS.ORDER_UPDATED, refreshTable);
     socket.on(SOCKET_EVENTS.ITEM_STATUS, refreshTable);
@@ -135,12 +136,10 @@ function TableMenu({ tableCode }: { tableCode: string }) {
       socket.off(SOCKET_EVENTS.SESSION_REOPENED, refreshTable);
       socket.off(SOCKET_EVENTS.MENU_UPDATED, refreshMenu);
     };
-  }, [tableInfo?.sessionToken, tableCode, queryClient]);
+  }, [session?.token, trackedSessionId, queryClient]);
 
-  const canOrder = tableInfo?.canOrder ?? false;
-  const orderable = tableInfo?.orderable ?? false;
-  const canBrowseOrder = canOrder || orderable;
-  const sessionStatus = tableInfo?.session?.status;
+  const sessionStatus = visit?.session.status;
+  const canBrowseOrder = sessionStatus === "ACTIVE" && !visitError;
 
   const itemCount = cart.reduce((sum, line) => sum + line.quantity, 0);
   const subtotal = cart.reduce((sum, line) => sum + line.unitPriceMinor * line.quantity, 0);
@@ -187,25 +186,28 @@ function TableMenu({ tableCode }: { tableCode: string }) {
     if (editCart(lines)) haptic(8);
   }
 
-  /**
-   * Open or join the table's session at the moment of the first order. A second
-   * phone at the same table receives the same session and token.
-   */
-  async function ensureSession(): Promise<StoredSession> {
-    if (sessionToken && trackedSessionId) return { token: sessionToken, sessionId: trackedSessionId };
-    const fresh = await api.post<TableResponse>(`/public/tables/${tableCode}/session`, {});
-    queryClient.setQueryData(["table", tableCode], fresh);
-    if (fresh.sessionToken && fresh.session) {
-      const session = { token: fresh.sessionToken, sessionId: fresh.session.id };
-      saveSession(tableCode, session);
-      return session;
-    }
-    throw new Error(
-      fresh.session?.status === "BILL_REQUESTED" || fresh.session?.status === "PAYMENT_PENDING"
-        ? "The bill has been requested for this table. Please ask a team member if you would like to order more."
-        : "Ordering is currently unavailable for this table. Please ask a team member for help."
-    );
-  }
+  const joinVisit = useMutation({
+    mutationFn: () => api.post<{ session: { id: string }; sessionToken: string }>(
+      "/public/tables/" + tableCode + "/session", { visitCode }
+    ),
+    onSuccess: (joined) => {
+      const next = { token: joined.sessionToken, sessionId: joined.session.id };
+      if (checkout && checkout.session.sessionId !== next.sessionId) {
+        setOrderError("Check with your waiter, then clear the previous checkout to join a new visit.");
+        return;
+      }
+      saveSession(tableCode, next);
+      setSession(next);
+      setVisitCode("");
+      setOrderError(null);
+      if (checkout) {
+        const pending = { lines: cart, checkout: { ...checkout, session: next } };
+        saveCart(tableCode, pending);
+        setStoredCart(pending);
+      }
+    },
+    onError: (error: Error) => setOrderError(error.message),
+  });
 
   function finishCheckout(attempt: PendingCheckout, lines: StoredCartLine[]) {
     const next = { lines };
@@ -220,10 +222,19 @@ function TableMenu({ tableCode }: { tableCode: string }) {
       const response = await api.post<OrderResponse>("/public/orders", attempt.payload, attempt.session.token);
       if (!response?.order?.id) throw new Error("The order could not be confirmed. Please retry.");
     } catch (error) {
-      const { status, code } = error as Error & { status?: number; code?: string };
+      const { status, code, details } = error as Error & {
+        status?: number; code?: string; details?: { unitPricesMinor?: unknown };
+      };
       // The API checks for a committed order before rejecting its session or items.
       // Network failures, throttling and server errors leave the outcome unknown.
-      if (code && (status === 404 || status === 422 || (status === 409 && code !== "DUPLICATE"))) {
+      if (code === "PRICE_CHANGED") {
+        const prices = details?.unitPricesMinor;
+        const updated = Array.isArray(prices) && prices.length === cart.length && prices.every(Number.isSafeInteger)
+          ? cart.map((line, index) => ({ ...line, unitPriceMinor: prices[index] as number }))
+          : cart;
+        finishCheckout(attempt, updated);
+        void refetchMenu();
+      } else if (code && (status === 404 || status === 422 || (status === 409 && code !== "DUPLICATE"))) {
         finishCheckout(attempt, cart);
       }
       throw error;
@@ -234,7 +245,7 @@ function TableMenu({ tableCode }: { tableCode: string }) {
     mutationFn: async () => {
       let attempt = checkout;
       if (!attempt) {
-        const session = await ensureSession();
+        if (!session || !canBrowseOrder) throw new Error("Enter the visit code from your waiter.");
         const saved = loadCart(tableCode);
         if (saved.checkout) {
           setStoredCart(saved);
@@ -244,8 +255,8 @@ function TableMenu({ tableCode }: { tableCode: string }) {
           session,
           payload: {
             idempotencyKey: newIdempotencyKey(),
-            items: cart.map(({ menuItemId, variantId, addonIds, quantity, specialInstructions }) => ({
-              menuItemId, variantId, addonIds, quantity, specialInstructions,
+            items: cart.map(({ menuItemId, variantId, addonIds, quantity, specialInstructions, unitPriceMinor }) => ({
+              menuItemId, variantId, addonIds, quantity, specialInstructions, expectedUnitPriceMinor: unitPriceMinor,
             })),
           },
         };
@@ -256,24 +267,7 @@ function TableMenu({ tableCode }: { tableCode: string }) {
         setStoredCart(pending);
       }
 
-      try {
-        await submitCheckout(attempt);
-      } catch (error) {
-        if ((error as Error & { status?: number }).status !== 401) throw error;
-        const fresh = await api.get<TableResponse>(`/public/tables/${tableCode}`);
-        queryClient.setQueryData(["table", tableCode], fresh);
-        if (!fresh.sessionToken || fresh.session?.id !== attempt.session.sessionId) {
-          finishCheckout(attempt, []);
-          throw new Error("We could not confirm the previous visit’s order. Please check with a team member.");
-        }
-        const renewed = { ...attempt, session: { ...attempt.session, token: fresh.sessionToken } };
-        const pending = { lines: cart, checkout: renewed };
-        if (loadCart(tableCode).checkout?.payload.idempotencyKey === attempt.payload.idempotencyKey) {
-          saveCart(tableCode, pending);
-        }
-        setStoredCart(pending);
-        await submitCheckout(renewed);
-      }
+      await submitCheckout(attempt);
       finishCheckout(attempt, []);
     },
     onSuccess: () => {
@@ -281,13 +275,13 @@ function TableMenu({ tableCode }: { tableCode: string }) {
       setCartOpen(false);
       haptic(HAPTIC_SUCCESS);
       showToast("Order placed — the kitchen has it.", "success");
-      queryClient.invalidateQueries({ queryKey: ["table", tableCode] });
+      queryClient.invalidateQueries({ queryKey: ["visit", trackedSessionId] });
       queryClient.invalidateQueries({ queryKey: ["session-orders"] });
     },
     onError: (error: Error) => {
       setOrderError(error.message);
       if ((error as Error & { status?: number }).status === 401 || (error as Error & { status?: number }).status === 409) {
-        queryClient.invalidateQueries({ queryKey: ["table", tableCode] });
+        queryClient.invalidateQueries({ queryKey: ["visit", trackedSessionId] });
       }
     },
   });
@@ -299,6 +293,7 @@ function TableMenu({ tableCode }: { tableCode: string }) {
     orderMutation.mutate();
   }
 
+  const mayJoinVisit = !session || !!visitError || sessionStatus === "CLOSED";
   const tableStatus = sessionStatus === "PENDING"
     ? "Your table is waiting for a team member to confirm."
     : canBrowseOrder ? null : "This table isn’t taking orders right now. Please ask a team member for help.";
@@ -359,7 +354,26 @@ function TableMenu({ tableCode }: { tableCode: string }) {
         awaitingConfirmation={!!checkout}
         error={orderError}
         canOrder={canBrowseOrder || !!checkout}
-        ordersPath={trackedSessionId || loadSession(tableCode) ? `/t/${tableCode}/orders` : undefined}
+        ordersPath={trackedSessionId ? "/t/" + tableCode + "/orders/" + trackedSessionId : undefined}
+        visitAccess={mayJoinVisit ? (
+          <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); joinVisit.mutate(); }}>
+            <label className="block text-sm" htmlFor="visit-code">Visit code from your waiter</label>
+            <div className="flex gap-2">
+              <input className="input min-w-0 flex-1" id="visit-code" value={visitCode} autoComplete="off"
+                autoCapitalize="characters" maxLength={32} onChange={(event) => setVisitCode(event.target.value)} required />
+              <button className="btn btn-ghost" disabled={joinVisit.isPending || orderMutation.isPending}>Join visit</button>
+            </div>
+            {checkout && <button type="button" className="btn btn-ghost text-xs" disabled={orderMutation.isPending}
+              onClick={() => {
+                if (window.confirm("Check with your waiter before clearing an unconfirmed order. Clear this checkout?")) {
+                  finishCheckout(checkout, []);
+                  setOrderError(null);
+                }
+              }}>Clear previous checkout</button>}
+          </form>
+        ) : !canBrowseOrder && (
+          <p className="text-xs text-muted">Ordering is paused for this visit. Please ask your waiter for help.</p>
+        )}
       />
 
       <ItemSheet

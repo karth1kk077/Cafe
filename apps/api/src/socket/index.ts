@@ -1,6 +1,6 @@
 import { Server as HttpServer } from "http";
 import { Server as SocketServer, type Socket } from "socket.io";
-import { verifyToken, type AuthUser } from "../middleware/auth.js";
+import { verifyStaffToken, staffTokenDigest, type AuthUser } from "../middleware/auth.js";
 import { verifyCustomerSessionToken, type CustomerSessionClaim } from "../lib/customerSession.js";
 import { prisma } from "../lib/prisma.js";
 import { config } from "../config/index.js";
@@ -15,6 +15,8 @@ export const SOCKET_EVENTS = {
   ITEM_STATUS: "order_item.status_changed",
   ITEM_READY: "order_item.ready",
   ITEM_SERVED: "order_item.served",
+  BILL_UPDATED: "bill.updated",
+  ASSISTANCE_UPDATED: "assistance_request.updated",
   BILL_REQUESTED: "bill.requested",
   SESSION_OPENED: "session.opened",
   SESSION_CLOSED: "session.closed",
@@ -25,6 +27,8 @@ export const SOCKET_EVENTS = {
 
 type SocketData = {
   user?: AuthUser;
+  staffToken?: string;
+  expiresAt?: number;
   customer?: CustomerSessionClaim;
 };
 
@@ -44,7 +48,7 @@ export function initSocket(server: HttpServer): SocketServer {
 
     if (typeof token === "string" && token.length > 0) {
       try {
-        const decoded = verifyToken(token) as AuthUser;
+        const decoded = await verifyStaffToken(token);
         // Only accept as staff when the payload actually carries a staff identity.
         if (decoded?.id && decoded?.role) {
           // Revalidate against the database, matching HTTP auth: deactivated
@@ -54,6 +58,9 @@ export function initSocket(server: HttpServer): SocketServer {
             select: { id: true, email: true, name: true, role: true, isActive: true },
           });
           if (!user || !user.isActive) return next(new Error("UNAUTHORIZED"));
+          if (user.role !== decoded.role) return next(new Error("UNAUTHORIZED"));
+          data.staffToken = staffTokenDigest(token);
+          data.expiresAt = decoded.exp * 1000;
           data.user = {
             id: user.id,
             email: user.email,
@@ -82,7 +89,16 @@ export function initSocket(server: HttpServer): SocketServer {
       const { id, role } = data.user;
       logger.info("Staff socket connected", { userId: id, role });
       socket.join(`role:${role}`);
-      socket.join(`user:${id}`);
+      socket.join("user:" + id);
+      socket.join("staff-token:" + data.staffToken);
+      const expiry = setTimeout(() => socket.disconnect(true), Math.max(0, (data.expiresAt ?? 0) - Date.now()));
+      socket.once("disconnect", () => clearTimeout(expiry));
+      // Close the gap between handshake validation and room membership.
+      void Promise.all([prisma.user.findUnique({ where: { id }, select: { role: true, isActive: true } }),
+        prisma.revokedStaffToken.findUnique({ where: { digest: data.staffToken } })])
+        .then(([account, revoked]) => {
+          if (!account?.isActive || account.role !== role || revoked) socket.disconnect(true);
+        }).catch(() => socket.disconnect(true));
     }
 
     if (data.customer) {
@@ -172,4 +188,22 @@ export function emitMenuUpdated(payload: unknown) {
   // Menu availability is public, so refresh every connected screen (staff and
   // customers) in one broadcast; it keeps "86'd" items from lingering in carts.
   io.emit(SOCKET_EVENTS.MENU_UPDATED, payload);
+}
+
+export function disconnectStaffUser(userId: string) {
+  io?.in("user:" + userId).disconnectSockets(true);
+}
+
+export function disconnectStaffToken(digest: string) {
+  io?.in("staff-token:" + digest).disconnectSockets(true);
+}
+
+export function emitBillUpdated(sessionId: string) {
+  const payload = { sessionId };
+  emitToSession(SOCKET_EVENTS.BILL_UPDATED, payload, sessionId);
+  emitToStaff(SOCKET_EVENTS.BILL_UPDATED, payload, ["WAITER", "ADMIN"]);
+}
+
+export function emitAssistanceUpdated() {
+  emitToStaff(SOCKET_EVENTS.ASSISTANCE_UPDATED, {}, ["WAITER", "ADMIN"]);
 }

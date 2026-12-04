@@ -90,9 +90,8 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
   await expect(menu.getByText("9:41", { exact: true })).toHaveCount(0);
   await expect(menu.locator("footer")).toHaveCount(0);
   await expect(menu.getByRole("button", { name: "Orders & bill" })).toHaveCount(0);
-  // A bare scan must not occupy the table: ordering opens on the first order.
-  const initialTable = await request.get(`/api/public/tables/${tableToken}`);
-  expect((await initialTable.json()).session).toBeNull();
+  const initialTable = await request.get("/api/public/tables/" + tableToken);
+  expect(await initialTable.json()).toEqual({ table: { number: tableNumber } });
 
   // The imported menu keeps the design's first card, photo and category order.
   await expect(menu.locator("#food-grid article").first().getByRole("heading")).toHaveText("Spanish Latte");
@@ -122,7 +121,27 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
   await reviewOrder.click();
   await expect(page.getByRole("dialog", { name: "Your order" })).toBeVisible();
 
-  // Commit the order, then simulate losing the response on the way back to the phone.
+  const login = await request.post("/api/auth/login", { data: { email: adminEmail, password: "Password123!" } });
+  expect(login.ok()).toBeTruthy();
+  const headers = { Authorization: "Bearer " + (await login.json()).token };
+  const opened = await request.post("/api/staff/tables/" + tableId + "/sessions", { headers });
+  expect(opened.ok()).toBeTruthy();
+  const openedSession = (await opened.json()).session;
+  const access = await request.get("/api/staff/sessions/" + openedSession.id + "/visit-code", { headers });
+  expect(access.ok()).toBeTruthy();
+  const { visitCode } = await access.json();
+  await page.getByLabel("Visit code from your waiter").fill(visitCode);
+  await page.getByRole("button", { name: "Join visit" }).click();
+  await expect(page.getByRole("button", { name: /Place order/i })).toBeEnabled();
+
+  // Confirm the updated menu price before submitting the order.
+  await prisma.menuItem.update({ where: { id: menuItemId }, data: { priceMinor: 13000 } });
+  await page.getByRole("button", { name: /Place order/i }).click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toContainText("Review the updated cart");
+  await expect(page.getByRole("dialog").getByText("₹130.00", { exact: true })).toBeVisible();
+  expect(await prisma.order.count({ where: { tableId } })).toBe(0);
+
+  // Commit the order, then simulate losing the response.
   await page.route("**/api/public/orders", async (route) => {
     const response = await route.fetch();
     expect(response.status()).toBe(201);
@@ -137,7 +156,7 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
   await page.getByRole("button", { name: /Retry order/i }).click();
   await expect(page.getByText(/Order placed/i)).toBeVisible({ timeout: 15_000 });
 
-  // The session was opened lazily and the order is attached to it.
+  // The order is attached to the waiter-opened visit.
   const session = await prisma.diningSession.findFirstOrThrow({
     where: { tableId, status: "ACTIVE" },
     include: { orders: { include: { items: { include: { menuItem: true } } } } },
@@ -147,13 +166,9 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
     expect.arrayContaining(["Spanish Latte", itemName])
   );
 
-  // A second phone at the same table joins the same session.
-  const join = await request.get(`/api/public/tables/${tableToken}`);
+  const join = await request.post("/api/public/tables/" + tableToken + "/session", { data: { visitCode } });
   expect(join.ok()).toBeTruthy();
-  const joinBody = await join.json();
-  expect(joinBody.canOrder).toBe(true);
-  expect(joinBody.session.status).toBe("ACTIVE");
-  expect(joinBody.sessionToken).toBeTruthy();
+  expect((await join.json()).session.id).toBe(session.id);
 
   const secondDevice = await browser.newContext();
   const secondPage = await secondDevice.newPage();
@@ -171,11 +186,6 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
   await expect(page.getByText("Ordered", { exact: true }).first()).toBeVisible();
 
   // Staff status changes reach the customer over the socket and announce once.
-  const login = await request.post("/api/auth/login", {
-    data: { email: adminEmail, password: "Password123!" },
-  });
-  expect(login.ok()).toBeTruthy();
-  const headers = { Authorization: `Bearer ${(await login.json()).token}` };
   const item = await prisma.orderItem.findFirstOrThrow({ where: { order: { tableId }, menuItemId } });
 
   for (const status of ["PREPARING", "READY"]) {

@@ -21,9 +21,10 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = (data as { error?: { message?: string } })?.error?.message || `Request failed (${res.status})`;
-    const err = new Error(msg) as Error & { status?: number; code?: string };
+    const err = new Error(msg) as Error & { status?: number; code?: string; details?: unknown };
     err.status = res.status;
     err.code = (data as { error?: { code?: string } })?.error?.code;
+    err.details = data?.error?.details;
     throw err;
   }
   return data as T;
@@ -70,15 +71,10 @@ export interface PublicMenuResponse {
 export type PublicMenuCategory = PublicMenuResponse["categories"][number];
 export type PublicMenuItem = PublicMenuCategory["items"][number];
 
-export interface TableResponse {
-  /** Internal IDs are never exposed on public endpoints. */
-  table: { number: string; status: string };
-  session: { id: string; status: string; openedAt: string } | null;
-  canOrder: boolean;
-  /** An AVAILABLE table can be ordered from; the session opens on first order. */
-  orderable?: boolean;
-  /** Present only when the table has an orderable session. */
-  sessionToken: string | null;
+export interface TableResponse { table: { number: string } }
+
+export interface VisitResponse {
+  session: { id: string; status: string; table: { number: string } };
 }
 
 export interface CustomerBillResponse {

@@ -1,19 +1,26 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import jwt from "jsonwebtoken";
 import { config } from "../config/index.js";
 import { UnauthorizedError } from "./errors.js";
 
-/**
- * A session-scoped, account-less credential handed to a customer after the
- * QR table context is resolved. It binds the browser to exactly one dining
- * session so that:
- *   - an order can only ever target the session it was authorized for, and
- *   - a page holding a stale (closed) session's token can never be silently
- *     reused for the next group at the same table (spec 1, 6.1, 11.4).
- */
+/** A guest token authorizes exactly one visit, including its closed receipt. */
 export interface CustomerSessionClaim {
   scope: "customer";
   sessionId: string;
   tableId: string;
+}
+
+// Staff can recover the same code for a running visit without storing a secret
+// on a table or session row that another response might serialize.
+export function visitCodeFor(sessionId: string): string {
+  return createHmac("sha256", config.JWT_SECRET).update("guest-visit:" + sessionId)
+    .digest("hex").slice(0, 16).toUpperCase();
+}
+
+export function matchesVisitCode(sessionId: string, code: string): boolean {
+  const expected = Buffer.from(visitCodeFor(sessionId));
+  const supplied = Buffer.from(code);
+  return supplied.length === expected.length && timingSafeEqual(expected, supplied);
 }
 
 export function signCustomerSessionToken(sessionId: string, tableId: string): string {

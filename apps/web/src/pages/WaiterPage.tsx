@@ -76,10 +76,17 @@ function minutesSince(iso?: string | null) {
   return Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
 }
 
+type PaymentAttempt = { billId: string; amountMinor: number; method: "CASH" | "OTHER"; idempotencyKey: string };
+
 export function WaiterPage() {
   const queryClient = useQueryClient();
   const { user, logout } = useAuth();
   const [selectedTableId, setSelectedTableId] = useState<string | null>(null);
+  const paymentKey = "cafe_pending_payment:" + user?.id;
+  const [pendingPayment, setPendingPayment] = useState<PaymentAttempt | null>(() => {
+    try { return JSON.parse(localStorage.getItem(paymentKey) ?? "null") as PaymentAttempt | null; }
+    catch { return null; }
+  });
   const [payAmount, setPayAmount] = useState("");
   // Surfaced in the table sheet: without this, a rejected action (e.g. closing
   // with an unpaid bill) looked like the button simply did nothing.
@@ -89,9 +96,17 @@ export function WaiterPage() {
   const { data, refetch } = useQuery<{ tables: Table[] }>({
     queryKey: ["tables"],
     queryFn: () => api.get("/staff/tables"),
+    refetchInterval: 15000,
   });
   const tables = data?.tables ?? [];
   const selected = tables.find((table) => table.id === selectedTableId);
+
+  const activeVisitId = selected?.sessions[0]?.status === "ACTIVE" ? selected.sessions[0].id : undefined;
+  const { data: access } = useQuery<{ visitCode: string }>({
+    queryKey: ["staff-visit-code", activeVisitId],
+    enabled: !!activeVisitId,
+    queryFn: () => api.get("/staff/sessions/" + activeVisitId + "/visit-code"),
+  });
 
   const { data: ready, refetch: refetchReady } = useQuery<{ items: ReadyItem[] }>({
     queryKey: ["ready-items"],
@@ -102,6 +117,7 @@ export function WaiterPage() {
   const { data: assistance } = useQuery<{ requests: Array<{ id: string; status: string; table: { number: string }; message?: string }> }>({
     queryKey: ["assistance"],
     queryFn: () => api.get("/staff/assistance"),
+    refetchInterval: 15000,
   });
 
   const playAlert = useCallback(() => {
@@ -142,6 +158,9 @@ export function WaiterPage() {
       playAlert();
       refresh();
     };
+    const updates = [SOCKET_EVENTS.SESSION_CLOSED, SOCKET_EVENTS.SESSION_REOPENED,
+      SOCKET_EVENTS.BILL_UPDATED, SOCKET_EVENTS.ASSISTANCE_UPDATED, "connect"];
+    for (const event of updates) socket.on(event, refresh);
     socket.on(SOCKET_EVENTS.ORDER_CREATED, refresh);
     socket.on(SOCKET_EVENTS.SESSION_OPENED, refresh);
     socket.on(SOCKET_EVENTS.ITEM_READY, onItemReady);
@@ -149,6 +168,7 @@ export function WaiterPage() {
     socket.on(SOCKET_EVENTS.BILL_REQUESTED, refresh);
     socket.on(SOCKET_EVENTS.ASSISTANCE_REQUESTED, onAssistance);
     return () => {
+      for (const event of updates) socket.off(event, refresh);
       socket.off(SOCKET_EVENTS.ORDER_CREATED, refresh);
       socket.off(SOCKET_EVENTS.SESSION_OPENED, refresh);
       socket.off(SOCKET_EVENTS.ITEM_READY, onItemReady);
@@ -196,19 +216,37 @@ export function WaiterPage() {
     onError: (e: Error) => setActionError(e.message),
   });
 
+  function clearPayment() {
+    localStorage.removeItem(paymentKey);
+    setPendingPayment(null);
+  }
+
   const recordPayment = useMutation({
-    mutationFn: ({
-      billId,
-      amountMinor,
-      method,
-    }: {
-      billId: string;
-      amountMinor: number;
-      method: "CASH" | "OTHER";
-    }) => api.post("/staff/payments", { billId, amountMinor, method }),
-    onSuccess: () => { setActionError(""); refetch(); setPayAmount(""); },
-    onError: (e: Error) => setActionError(e.message),
+    mutationFn: (attempt: PaymentAttempt) => api.post("/staff/payments", attempt),
+    onSuccess: () => { clearPayment(); setActionError(""); refetch(); setPayAmount(""); },
+    onError: (error: Error & { status?: number }) => {
+      if ([400, 401, 403, 404, 409, 422].includes(error.status ?? 0)) clearPayment();
+      setActionError(error.message);
+      void refetch();
+    },
   });
+
+  function startPayment(input: Omit<PaymentAttempt, "idempotencyKey">) {
+    if (recordPayment.isPending) return;
+    if (localStorage.getItem(paymentKey)) {
+      setActionError("Confirm the previous payment before recording another.");
+      return;
+    }
+    if (input.method === "OTHER" && !window.confirm("Confirm that this UPI payment appears in the caf??s payment account.")) return;
+    try {
+      const attempt = { ...input, idempotencyKey: crypto.randomUUID() };
+      localStorage.setItem(paymentKey, JSON.stringify(attempt));
+      setPendingPayment(attempt);
+      recordPayment.mutate(attempt);
+    } catch {
+      setActionError("This browser could not save the payment for retry.");
+    }
+  }
 
   const resolveAssistance = useMutation({
     mutationFn: (id: string) => api.patch(`/staff/assistance/${id}`, { status: "RESOLVED" }),
@@ -271,13 +309,19 @@ export function WaiterPage() {
             <button
               className="btn btn-ghost btn-icon !min-h-10 !border-white/20 !bg-white/10 !text-white"
               aria-label="Sign out"
-              onClick={() => { logout(); location.href = "/login"; }}
+              onClick={() => { void logout().then(() => { location.href = "/login"; }); }}
             >
               <LogOutIcon size={17} />
             </button>
           </div>
         </div>
       </header>
+      {pendingPayment && (
+        <div className="flex items-center justify-between gap-2 border-b border-line bg-amber-soft p-3 text-sm">
+          <span>Confirm the previous {formatMoney(pendingPayment.amountMinor)} payment.</span>
+          <button className="btn btn-ghost" disabled={recordPayment.isPending} onClick={() => recordPayment.mutate(pendingPayment)}>Retry payment</button>
+        </div>
+      )}
 
       {(billRequested.length > 0 || active.length > 0) && (
         <div className="border-b border-line bg-amber-soft px-4 py-2.5">
@@ -493,6 +537,9 @@ export function WaiterPage() {
                   <span className="badge badge-plain shrink-0 bg-cream text-muted">{selected.sessions[0].status}</span>
                 </div>
 
+                {activeVisitId && (
+                  <div className="card p-3 text-sm">Guest visit code <strong className="font-mono">{access?.visitCode.match(/.{1,4}/g)?.join(" ") ?? "?"}</strong></div>
+                )}
                 {selected.sessions[0].status === "PENDING" && (
                   <button
                     className="btn btn-accent w-full"
@@ -627,9 +674,9 @@ export function WaiterPage() {
                             className="btn btn-ghost text-xs"
                             onClick={() => {
                               setPayAmount(due > 0 ? (due / 100).toFixed(2) : "0.00");
-                              if (due > 0) recordPayment.mutate({ billId: b.id, amountMinor: due, method: "CASH" });
+                              if (due > 0) startPayment({ billId: b.id, amountMinor: due, method: "CASH" });
                             }}
-                            disabled={recordPayment.isPending || due === 0}
+                            disabled={!!pendingPayment || recordPayment.isPending || due === 0}
                           >
                             Cash
                           </button>
@@ -637,7 +684,7 @@ export function WaiterPage() {
                             className="btn btn-ghost text-xs"
                             onClick={() => {
                               setPayAmount(due > 0 ? (due / 100).toFixed(2) : "0.00");
-                              if (due > 0) recordPayment.mutate({ billId: b.id, amountMinor: due, method: "OTHER" });
+                              if (due > 0) startPayment({ billId: b.id, amountMinor: due, method: "OTHER" });
                             }}
                             disabled={recordPayment.isPending || due === 0}
                           >
@@ -655,13 +702,13 @@ export function WaiterPage() {
                           <button
                             className="btn btn-accent text-sm"
                             onClick={() =>
-                              recordPayment.mutate({
+                              startPayment({
                                 billId: b.id,
                                 amountMinor,
                                 method: "CASH",
                               })
                             }
-                            disabled={!amountMinor || amountMinor <= 0 || recordPayment.isPending}
+                            disabled={!amountMinor || amountMinor <= 0 || !!pendingPayment || recordPayment.isPending}
                           >
                             Record
                           </button>

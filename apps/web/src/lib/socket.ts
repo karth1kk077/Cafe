@@ -28,8 +28,10 @@ export function getSocket(token?: string): Socket {
   return socket;
 }
 
-export function reconnectWithToken(token: string) {
-  getSocket(token);
+export function disconnectSocket() {
+  socket?.disconnect();
+  socket = null;
+  currentToken = undefined;
 }
 
 // Event contract shared with the API (spec 13).
@@ -39,6 +41,8 @@ export const SOCKET_EVENTS = {
   ITEM_STATUS: "order_item.status_changed",
   ITEM_READY: "order_item.ready",
   ITEM_SERVED: "order_item.served",
+  BILL_UPDATED: "bill.updated",
+  ASSISTANCE_UPDATED: "assistance_request.updated",
   BILL_REQUESTED: "bill.requested",
   SESSION_OPENED: "session.opened",
   SESSION_CLOSED: "session.closed",

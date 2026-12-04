@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link, Navigate, useParams } from "react-router-dom";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import {
   api,
-  type TableResponse,
+  type VisitResponse,
   type SessionOrdersResponse,
   type CustomerBillResponse,
   type OrderItemStatus,
@@ -44,8 +44,15 @@ const STATUS_COPY: Record<string, string> = {
 };
 
 export function OrderTracking() {
-  const { tableCode = "" } = useParams();
-  const queryClient = useQueryClient();
+  const { tableCode = "", visitId } = useParams();
+  if (!visitId) {
+    const saved = loadSession(tableCode);
+    return <Navigate replace to={saved ? "/t/" + tableCode + "/orders/" + saved.sessionId : "/t/" + tableCode} />;
+  }
+  return <VisitTracking key={visitId} tableCode={tableCode} visitId={visitId} />;
+}
+
+function VisitTracking({ tableCode, visitId }: { tableCode: string; visitId: string }) {
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const previousStatuses = useRef<Map<string, OrderItemStatus>>(new Map());
   const sawOrdersOnce = useRef(false);
@@ -54,37 +61,22 @@ export function OrderTracking() {
     setToast({ id: Date.now(), text, tone });
   }, []);
 
-  const {
-    data: tableInfo,
-    isLoading: tableLoading,
-  } = useQuery<TableResponse>({
-    queryKey: ["table", tableCode],
-    queryFn: () => api.get(`/public/tables/${tableCode}`),
-    refetchInterval: (query) => (query.state.data?.session?.status === "CLOSED" ? false : 15000),
+  const [stored] = useState(() => {
+    const saved = loadSession(visitId) ?? loadSession(tableCode);
+    return saved?.sessionId === visitId ? saved : null;
   });
-
-  const stored = loadSession(tableCode);
-  const sessionId = tableInfo?.session?.id ?? stored?.sessionId;
-  const token = tableInfo?.sessionToken ?? stored?.token ?? null;
-
-  /** Recover once from a token that outlived its tab, then surface the error. */
-  async function fetchWithSession<T>(path: string): Promise<T> {
-    try {
-      return await api.get<T>(path, token);
-    } catch (error) {
-      if ((error as Error & { status?: number }).status === 401) {
-        const fresh = await api.get<TableResponse>(`/public/tables/${tableCode}`);
-        queryClient.setQueryData(["table", tableCode], fresh);
-        if (fresh.sessionToken) return api.get<T>(path, fresh.sessionToken);
-      }
-      throw error;
-    }
-  }
+  const sessionId = stored?.sessionId;
+  const token = stored?.token;
+  const { data: visit } = useQuery<VisitResponse>({
+    queryKey: ["visit", sessionId],
+    enabled: !!token,
+    queryFn: () => api.get("/public/sessions/" + sessionId, token),
+  });
 
   const ordersQuery = useQuery<SessionOrdersResponse>({
     queryKey: ["session-orders", sessionId],
     enabled: !!sessionId && !!token,
-    queryFn: () => fetchWithSession<SessionOrdersResponse>(`/public/sessions/${sessionId}/orders`),
+    queryFn: () => api.get<SessionOrdersResponse>(`/public/sessions/${sessionId}/orders`, token),
     // Poll as a safety net for phones where the socket is suspended in the
     // background; realtime still makes the normal path feel instant.
     refetchInterval: (query) => (query.state.data?.session.status === "CLOSED" ? false : 10000),
@@ -93,7 +85,7 @@ export function OrderTracking() {
   const billQuery = useQuery<CustomerBillResponse>({
     queryKey: ["customer-bill", sessionId],
     enabled: !!sessionId && !!token,
-    queryFn: () => fetchWithSession<CustomerBillResponse>(`/public/sessions/${sessionId}/bill`),
+    queryFn: () => api.get<CustomerBillResponse>(`/public/sessions/${sessionId}/bill`, token),
     refetchInterval: (query) => (query.state.data?.bill.status === "PAID" ? false : 15000),
   });
 
@@ -103,10 +95,10 @@ export function OrderTracking() {
   const { refetch: refetchBill } = billQuery;
 
   const refreshAll = useCallback(() => {
+    if (!token) return;
     void refetchOrders();
     void refetchBill();
-    queryClient.invalidateQueries({ queryKey: ["table", tableCode] });
-  }, [refetchOrders, refetchBill, queryClient, tableCode]);
+  }, [refetchOrders, refetchBill, token]);
 
   useEffect(() => {
     if (!token) return;
@@ -114,14 +106,20 @@ export function OrderTracking() {
     socket.on(SOCKET_EVENTS.ORDER_CREATED, refreshAll);
     socket.on(SOCKET_EVENTS.ORDER_UPDATED, refreshAll);
     socket.on(SOCKET_EVENTS.ITEM_STATUS, refreshAll);
+    socket.on("connect", refreshAll);
+    socket.on(SOCKET_EVENTS.BILL_UPDATED, refreshAll);
     socket.on(SOCKET_EVENTS.BILL_REQUESTED, refreshAll);
     socket.on(SOCKET_EVENTS.SESSION_CLOSED, refreshAll);
+    socket.on(SOCKET_EVENTS.SESSION_REOPENED, refreshAll);
     return () => {
       socket.off(SOCKET_EVENTS.ORDER_CREATED, refreshAll);
       socket.off(SOCKET_EVENTS.ORDER_UPDATED, refreshAll);
       socket.off(SOCKET_EVENTS.ITEM_STATUS, refreshAll);
+      socket.off("connect", refreshAll);
+      socket.off(SOCKET_EVENTS.BILL_UPDATED, refreshAll);
       socket.off(SOCKET_EVENTS.BILL_REQUESTED, refreshAll);
       socket.off(SOCKET_EVENTS.SESSION_CLOSED, refreshAll);
+      socket.off(SOCKET_EVENTS.SESSION_REOPENED, refreshAll);
     };
   }, [token, refreshAll]);
 
@@ -157,7 +155,7 @@ export function OrderTracking() {
   // Stable identity between polls: the status-diff effect below should only run
   // when the order data actually changes, not on every render.
   const orders = useMemo(() => ordersQuery.data?.orders ?? [], [ordersQuery.data]);
-  const sessionStatus = ordersQuery.data?.session.status ?? tableInfo?.session?.status;
+  const sessionStatus = ordersQuery.data?.session.status ?? visit?.session.status;
   const bill = billQuery.data;
 
   // Announce dishes reaching READY/SERVED once, with a short buzz.
@@ -195,7 +193,7 @@ export function OrderTracking() {
     0
   );
 
-  if (tableLoading) return <TrackingSkeleton />;
+
 
   return (
     <div className="min-h-screen bg-cream pb-28">
@@ -208,7 +206,7 @@ export function OrderTracking() {
             <div className="min-w-0">
               <h1 className="display truncate text-xl font-semibold leading-tight">Your order</h1>
               <span className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[0.64rem] font-semibold uppercase tracking-[0.14em] text-white/70">
-                Table {tableInfo?.table.number ?? "…"}
+                Table {visit?.session.table.number ?? "…"}
               </span>
             </div>
           </div>
@@ -303,7 +301,7 @@ export function OrderTracking() {
           />
         ))}
 
-        {bill && <BillCard data={bill} tableNumber={tableInfo?.table.number ?? ""} />}
+        {bill && <BillCard data={bill} tableNumber={visit?.session.table.number ?? ""} />}
       </main>
 
       {sessionStatus === "ACTIVE" && (

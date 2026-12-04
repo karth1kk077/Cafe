@@ -3,8 +3,11 @@ import rateLimit from "express-rate-limit";
 import { LoginSchema } from "@cafe/shared";
 import { login } from "../services/authService.js";
 import { config } from "../config/index.js";
-import { authenticate, AUTH_COOKIE } from "../middleware/auth.js";
+import { authenticate, AUTH_COOKIE, readStaffToken, verifyToken, staffTokenDigest } from "../middleware/auth.js";
 import { asyncHandler } from "../lib/asyncHandler.js";
+
+import { prisma } from "../lib/prisma.js";
+import { disconnectStaffToken } from "../socket/index.js";
 
 export const authRouter = Router();
 
@@ -33,10 +36,21 @@ authRouter.post(
   })
 );
 
-authRouter.post("/logout", (_req, res) => {
+authRouter.post("/logout", asyncHandler(async (req, res) => {
+  const token = readStaffToken(req);
+  let claims;
+  try { if (token) claims = verifyToken(token); } catch { /* already invalid */ }
+  if (token && claims?.id && claims.role && Number.isFinite(claims.exp)) {
+    const digest = staffTokenDigest(token);
+    await prisma.revokedStaffToken.upsert({
+      where: { digest }, update: {}, create: { digest, expiresAt: new Date(claims.exp * 1000) },
+    });
+    disconnectStaffToken(digest);
+    await prisma.revokedStaffToken.deleteMany({ where: { expiresAt: { lte: new Date() } } });
+  }
   res.clearCookie(AUTH_COOKIE, { path: "/" });
   res.json({ ok: true });
-});
+}));
 
 authRouter.get(
   "/me",

@@ -1,5 +1,6 @@
 import { prisma } from "../lib/prisma.js";
-import { ConflictError, NotFoundError, SessionClosedError } from "../lib/errors.js";
+import type { OrderStatus } from "@prisma/client";
+import { AppError, ConflictError, NotFoundError, SessionClosedError } from "../lib/errors.js";
 import { applyBps, computeRounding } from "../lib/money.js";
 import { getSettings } from "./menuService.js";
 
@@ -8,6 +9,7 @@ interface OrderItemInput {
   variantId?: string;
   addonIds?: string[];
   quantity: number;
+  expectedUnitPriceMinor?: number;
   specialInstructions?: string;
 }
 
@@ -127,6 +129,12 @@ export async function createOrder(input: CreateOrderInput) {
       });
     }
 
+    const unitPricesMinor = preparedItems.map(item => item.unitPriceMinor);
+    if (input.items.some((item, index) => item.expectedUnitPriceMinor !== unitPricesMinor[index])) {
+      throw new AppError("Menu prices have changed. Review the updated cart and place your order again.",
+        409, "PRICE_CHANGED", { unitPricesMinor });
+    }
+
     // Authoritative totals are computed from the database, never the client.
     const taxMinor = applyBps(subtotalMinor, settings.taxRateBps);
     const serviceChargeMinor = applyBps(subtotalMinor, settings.serviceChargeBps);
@@ -201,22 +209,39 @@ export async function createOrder(input: CreateOrderInput) {
   });
 }
 
-export async function listOrders(filter: { status?: string[]; sessionId?: string; tableId?: string }) {
+export async function listActiveKitchenOrders() {
   return prisma.order.findMany({
-    where: {
-      ...(filter.status ? { status: { in: filter.status as never[] } } : {}),
-      ...(filter.sessionId ? { sessionId: filter.sessionId } : {}),
-      ...(filter.tableId ? { tableId: filter.tableId } : {}),
+    where: { status: { in: ["RECEIVED", "IN_PROGRESS", "PARTIALLY_READY", "READY"] } },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    include: {
+      table: { select: { number: true } },
+      items: {
+        where: { status: { in: ["QUEUED", "PREPARING", "READY"] } },
+        include: { addons: true },
+        orderBy: { createdAt: "asc" },
+      },
     },
-    orderBy: { createdAt: "asc" },
-    include: { table: true, items: { include: { addons: true }, orderBy: { createdAt: "asc" } } },
   });
+}
+
+export async function listOrders(filter: { status?: OrderStatus[]; cursor?: string; limit: number }) {
+  const rows = await prisma.order.findMany({
+    where: {
+      status: filter.status ? { in: filter.status } : undefined,
+    },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    take: filter.limit + 1,
+    ...(filter.cursor && { cursor: { id: filter.cursor }, skip: 1 }),
+    include: { table: { select: { number: true } }, items: { include: { addons: true }, orderBy: { createdAt: "asc" } } },
+  });
+  const orders = rows.slice(0, filter.limit);
+  return { orders, nextCursor: rows.length > filter.limit ? orders[orders.length - 1].id : null };
 }
 
 export async function getOrder(orderId: string) {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
-    include: { table: true, items: { include: { addons: true } }, statusHistory: true },
+    include: { table: { select: { number: true } }, items: { include: { addons: true } }, statusHistory: true },
   });
   if (!order) throw new NotFoundError("Order not found");
   return order;

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
 import { createApp } from "../app.js";
@@ -49,19 +50,23 @@ async function openSession(token = waiterToken) {
   return res.body.session.id as string;
 }
 
-/** Resolve the table's QR context and return the minted session-scoped token. */
-async function sessionToken() {
-  const res = await request(app).get(`/api/public/tables/${tableToken}`);
-  expect(res.status).toBe(200);
-  return res.body.sessionToken as string | null;
+async function visitCode(sessionId: string) {
+  const code = await request(app).get("/api/staff/sessions/" + sessionId + "/visit-code")
+    .set("Authorization", "Bearer " + waiterToken);
+  expect(code.status).toBe(200);
+  return code.body.visitCode as string;
+}
+
+function joinVisit(code: string) {
+  return request(app).post("/api/public/tables/" + tableToken + "/session").send({ visitCode: code });
 }
 
 /** Open a session and return { sessionId, token } ready for ordering. */
 async function openOrderable() {
   const sessionId = await openSession();
-  const token = await sessionToken();
-  expect(token).toBeTruthy();
-  return { sessionId, token: token as string };
+  const joined = await joinVisit(await visitCode(sessionId));
+  expect(joined.status).toBe(200);
+  return { sessionId, token: joined.body.sessionToken as string };
 }
 
 function patchItem(itemId: string, status: string, token: string) {
@@ -77,7 +82,10 @@ async function placeOrder(token: string, items: Array<Record<string, unknown>>, 
     .set("x-session-token", token)
     .send({
       idempotencyKey: key ?? `k-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-      items,
+      items: items.map(item => ({
+        expectedUnitPriceMinor: 18000 + (item.variantId ? 4000 : 0) + (Array.isArray(item.addonIds) ? item.addonIds.length * 3000 : 0),
+        ...item,
+      })),
     });
   return res;
 }
@@ -101,7 +109,7 @@ async function closeSessionClean(sessionId: string) {
     await request(app)
       .post("/api/staff/payments")
       .set("Authorization", `Bearer ${waiterToken}`)
-      .send({ billId: b.id, amountMinor: b.totalMinor, method: "CASH" })
+      .send({ idempotencyKey: randomUUID(), billId: b.id, amountMinor: b.totalMinor, method: "CASH" })
       .ok(() => true);
   }
   await request(app)
@@ -200,12 +208,52 @@ describe("session-scoped ordering authorization", () => {
     expect(res.status).toBe(401);
   });
 
-  it("reports canOrder=false and no token when no session is open", async () => {
+  it("returns only the table label to a QR scan", async () => {
     await resetTable();
-    const res = await request(app).get(`/api/public/tables/${tableToken}`);
+    const res = await request(app).get("/api/public/tables/" + tableToken);
     expect(res.status).toBe(200);
-    expect(res.body.canOrder).toBe(false);
-    expect(res.body.sessionToken).toBeNull();
+    expect(res.body).toEqual({ table: { number: expect.any(String) } });
+  });
+
+  it("requires confirmation of current line prices before creating an order", async () => {
+    const { sessionId, token } = await openOrderable();
+    const line = { menuItemId: latteId, variantId, addonIds: [addonId], quantity: 2 };
+    const key = `price-review-${Date.now()}`;
+    for (const expectedUnitPriceMinor of [undefined, 24000, 26000]) {
+      const rejected = await placeOrder(token, [{ ...line, expectedUnitPriceMinor }], key);
+      expect(rejected.status).toBe(409);
+      expect(rejected.body.error).toMatchObject({ code: "PRICE_CHANGED", details: { unitPricesMinor: [25000] } });
+    }
+    expect(await prisma.order.count({ where: { sessionId } })).toBe(0);
+    const confirmed = await placeOrder(token, [line], key);
+    expect(confirmed.status).toBe(201);
+    // An older browser retrying an already committed order still gets its receipt.
+    const replay = await placeOrder(token, [{ ...line, expectedUnitPriceMinor: undefined }], key);
+    expect(replay.body.order.id).toBe(confirmed.body.order.id);
+    await closeSessionClean(sessionId);
+  });
+
+  it("returns only outstanding kitchen items and paginates the staff order list", async () => {
+    const { sessionId, token } = await openOrderable();
+    const line = { menuItemId: latteId, quantity: 1 };
+    const mixed = (await placeOrder(token, [line, line])).body.order;
+    const finished = (await placeOrder(token, [line])).body.order;
+    for (const item of [mixed.items[0], finished.items[0]]) {
+      await patchItem(item.id, "CANCELLED", chefToken);
+    }
+    const staffOrders = (suffix: string) => request(app).get(`/api/staff/orders${suffix}`)
+      .set("Authorization", `Bearer ${chefToken}`);
+    const queue = await staffOrders("/active");
+    expect(queue.status).toBe(200);
+    expect(queue.body.orders.find((order: { id: string }) => order.id === mixed.id).items).toHaveLength(1);
+    expect(queue.body.orders.map((order: { id: string }) => order.id)).not.toContain(finished.id);
+    const first = await staffOrders("?limit=1");
+    expect(first.body.orders).toHaveLength(1);
+    expect(first.body.nextCursor).toBe(first.body.orders[0].id);
+    const second = await staffOrders(`?limit=1&cursor=${first.body.nextCursor}`);
+    expect(second.body.orders).toHaveLength(1);
+    expect(second.body.orders[0].id).not.toBe(first.body.orders[0].id);
+    await closeSessionClean(sessionId);
   });
 
   it("computes price on the server and ignores client totals", async () => {
@@ -295,6 +343,7 @@ describe("session-scoped ordering authorization", () => {
 
     const ok = await request(app).get(`/api/public/orders/${orderId}`).set("x-session-token", token);
     expect(ok.status).toBe(200);
+    expect(ok.body.order.table).toEqual({ number: expect.any(String) });
 
     // Another table's session token must not read this order.
     const otherTable = await prisma.cafeTable.create({
@@ -454,6 +503,40 @@ describe("billing & session close", () => {
     expect(closed.status).toBe(200);
   });
 
+  it("exposes UPI only on the finalized bill and counts simultaneous partial retries once", async () => {
+    const { sessionId, token } = await openOrderable();
+    const original = await prisma.settings.findUniqueOrThrow({ where: { id: "singleton" } });
+    const upiId = "test-merchant@example";
+    await prisma.settings.update({ where: { id: "singleton" }, data: { upiId } });
+    try {
+      const placed = await placeOrder(token, [{ menuItemId: latteId, quantity: 1 }]);
+      const itemId = placed.body.order.items[0].id;
+      const view = () => request(app).get("/api/public/sessions/" + sessionId + "/bill").set("x-session-token", token);
+      expect((await view()).body.settings.upiId).toBeNull();
+      await patchItem(itemId, "PREPARING", chefToken);
+      await patchItem(itemId, "READY", chefToken);
+      await patchItem(itemId, "SERVED", waiterToken);
+      const generated = await request(app).post("/api/staff/bills/generate")
+        .set("Authorization", "Bearer " + waiterToken).send({ sessionId });
+      expect(generated.status).toBe(201);
+      expect((await view()).body.settings.upiId).toBe(upiId);
+      const { id: billId, totalMinor } = generated.body.bill;
+      const idempotencyKey = randomUUID();
+      const pay = (amountMinor: number, key = idempotencyKey) => request(app).post("/api/staff/payments")
+        .set("Authorization", "Bearer " + waiterToken).send({ billId, amountMinor, idempotencyKey: key, method: "CASH" });
+      const partial = await Promise.all([pay(100), pay(100)]);
+      expect(partial.map(response => response.status)).toEqual([201, 201]);
+      expect(partial[0].body.payment.id).toBe(partial[1].body.payment.id);
+      expect((await view()).body.paidMinor).toBe(100);
+      expect((await pay(200)).body.error.code).toBe("IDEMPOTENCY_CONFLICT");
+      expect((await pay(totalMinor - 100, randomUUID())).status).toBe(201);
+      expect((await view()).body.settings.upiId).toBeNull();
+    } finally {
+      await prisma.settings.update({ where: { id: "singleton" }, data: { upiId: original.upiId } });
+      await closeSessionClean(sessionId);
+    }
+  });
+
   it("rejects collection of a legacy bill that contains a cancelled dish", async () => {
     const { sessionId, token } = await openOrderable();
     const placed = await placeOrder(token, [{ menuItemId: latteId, quantity: 1 }]);
@@ -471,7 +554,7 @@ describe("billing & session close", () => {
     });
     const pay = () => request(app).post("/api/staff/payments")
       .set("Authorization", `Bearer ${waiterToken}`)
-      .send({ billId: legacy.id, amountMinor: legacy.totalMinor, method: "CASH" });
+      .send({ idempotencyKey: randomUUID(), billId: legacy.id, amountMinor: legacy.totalMinor, method: "CASH" });
 
     expect((await pay()).body.error.code).toBe("UNRESOLVED_ORDERS");
     expect((await patchItem(item.id, "CANCELLED", waiterToken)).status).toBe(200);
@@ -506,7 +589,7 @@ describe("billing & session close", () => {
     expect(generated[1].body.bill.id).toBe(id);
     const paid = await request(app).post("/api/staff/payments")
       .set("Authorization", `Bearer ${waiterToken}`)
-      .send({ billId: id, amountMinor: totalMinor, method: "CASH" });
+      .send({ idempotencyKey: randomUUID(), billId: id, amountMinor: totalMinor, method: "CASH" });
     expect(paid.status).toBe(201);
     expect((await bill()).body.bill).toMatchObject({ id, status: "PAID" });
     expect((await close()).status).toBe(200);
@@ -571,7 +654,7 @@ describe("billing & session close", () => {
     await request(app)
       .post("/api/staff/payments")
       .set("Authorization", `Bearer ${waiterToken}`)
-      .send({ billId: bill.body.bill.id, amountMinor: bill.body.bill.totalMinor, method: "CASH" });
+      .send({ idempotencyKey: randomUUID(), billId: bill.body.bill.id, amountMinor: bill.body.bill.totalMinor, method: "CASH" });
 
     const close = await request(app)
       .post(`/api/staff/sessions/${sessionId}/close`)
@@ -643,7 +726,7 @@ describe("billing & session close", () => {
     const over = await request(app)
       .post("/api/staff/payments")
       .set("Authorization", `Bearer ${waiterToken}`)
-      .send({ billId: bill.body.bill.id, amountMinor: bill.body.bill.totalMinor + 1, method: "CASH" });
+      .send({ idempotencyKey: randomUUID(), billId: bill.body.bill.id, amountMinor: bill.body.bill.totalMinor + 1, method: "CASH" });
     expect(over.status).toBe(409);
     await closeSessionClean(sessionId);
   });
@@ -840,147 +923,27 @@ describe("admin tables & QR codes", () => {
   });
 });
 
-describe("QR-first session opening", () => {
-  it("lets an AVAILABLE table be ordered from without staff action", async () => {
-    await resetTable();
-    const lookup = await request(app).get(`/api/public/tables/${tableToken}`);
-    expect(lookup.status).toBe(200);
-    expect(lookup.body.canOrder).toBe(false);
-    expect(lookup.body.orderable).toBe(true);
-    expect(lookup.body.sessionToken).toBeNull();
-
-    const opened = await request(app).post(`/api/public/tables/${tableToken}/session`).send({});
-    expect(opened.status).toBe(201);
-    expect(opened.body.session.status).toBe("ACTIVE");
-    expect(opened.body.canOrder).toBe(true);
-    expect(opened.body.sessionToken).toBeTruthy();
-
-    const order = await placeOrder(opened.body.sessionToken, [{ menuItemId: latteId, quantity: 1 }]);
+describe("visit authorization", () => {
+  it("admits multiple guests with the current visit code and keeps the old receipt isolated", async () => {
+    const first = await openOrderable();
+    const code = await visitCode(first.sessionId);
+    const secondPhone = await joinVisit(code);
+    expect(secondPhone.status).toBe(200);
+    expect(secondPhone.body.session.id).toBe(first.sessionId);
+    const order = await placeOrder(first.token, [{ menuItemId: latteId, quantity: 1 }]);
     expect(order.status).toBe(201);
-
-    const audit = await prisma.auditLog.findFirst({
-      where: { action: "SESSION_OPENED", entityId: opened.body.session.id },
-    });
-    expect(audit?.metadata).toMatchObject({ source: "customer_qr" });
-
-    await closeSessionClean(opened.body.session.id);
-  });
-
-  it("is idempotent and lets a second phone join the same session", async () => {
-    await resetTable();
-    const first = await request(app).post(`/api/public/tables/${tableToken}/session`).send({});
-    expect(first.status).toBe(201);
-    const sessionId = first.body.session.id as string;
-
-    // Second device scanning the same QR joins the same ACTIVE session.
-    const second = await request(app).post(`/api/public/tables/${tableToken}/session`).send({});
-    expect(second.status).toBe(200);
-    expect(second.body.session.id).toBe(sessionId);
-    expect(second.body.sessionToken).toBeTruthy();
-
-    // Both tokens authorize orders into the one session.
-    const a = await placeOrder(first.body.sessionToken, [{ menuItemId: latteId, quantity: 1 }]);
-    const b = await placeOrder(second.body.sessionToken, [{ menuItemId: latteId, quantity: 1 }]);
-    expect(a.status).toBe(201);
-    expect(b.status).toBe(201);
-    expect(a.body.order.sessionId).toBe(sessionId);
-    expect(b.body.order.sessionId).toBe(sessionId);
-
-    await closeSessionClean(sessionId);
-  });
-
-  it("rejects a stale token after close and opens a fresh session on re-scan", async () => {
-    await resetTable();
-    const first = await request(app).post(`/api/public/tables/${tableToken}/session`).send({});
-    const staleToken = first.body.sessionToken as string;
-    await placeOrder(staleToken, [{ menuItemId: latteId, quantity: 1 }]);
-    await closeSessionClean(first.body.session.id);
-
-    // The old page still holds a token for the closed session.
-    const late = await placeOrder(staleToken, [{ menuItemId: latteId, quantity: 1 }]);
-    expect(late.status).toBe(409);
-    expect(late.body.error.code).toBe("SESSION_CLOSED");
-
-    // A re-scan after the group left opens a new session for the next group.
-    const second = await request(app).post(`/api/public/tables/${tableToken}/session`).send({});
-    expect(second.status).toBe(201);
-    expect(second.body.session.id).not.toBe(first.body.session.id);
-    expect(second.body.sessionToken).toBeTruthy();
-    await closeSessionClean(second.body.session.id);
-  });
-
-  it("does not re-open ordering when the bill has been requested", async () => {
-    await resetTable();
-    const opened = await request(app).post(`/api/public/tables/${tableToken}/session`).send({});
-    const sessionId = opened.body.session.id as string;
-    const token = opened.body.sessionToken as string;
-    await placeOrder(token, [{ menuItemId: latteId, quantity: 1 }]);
-
-    const bill = await request(app)
-      .post(`/api/public/sessions/${sessionId}/request-bill`)
-      .set("x-session-token", token)
-      .send({});
-    expect(bill.status).toBe(200);
-
-    const again = await request(app).post(`/api/public/tables/${tableToken}/session`).send({});
-    expect(again.status).toBe(200);
-    expect(again.body.session.id).toBe(sessionId);
-    expect(again.body.session.status).toBe("BILL_REQUESTED");
-    expect(again.body.canOrder).toBe(false);
-    expect(again.body.sessionToken).toBeNull();
-
-    // Even the still-valid token cannot order once the session left ACTIVE.
-    const denied = await placeOrder(token, [{ menuItemId: latteId, quantity: 1 }]);
-    expect(denied.status).toBe(409);
-    expect(denied.body.error.code).toBe("SESSION_CLOSED");
-
-    await closeSessionClean(sessionId);
-  });
-
-  it("auto-closes a customer-opened session that never produced an order", async () => {
-    await resetTable();
-    const opened = await request(app).post(`/api/public/tables/${tableToken}/session`).send({});
-    const sessionId = opened.body.session.id as string;
-
-    const { closeIdleCustomerSessions } = await import("../services/sessionService.js");
-    await prisma.diningSession.update({
-      where: { id: sessionId },
-      data: { openedAt: new Date(Date.now() - 31 * 60 * 1000) },
-    });
-    const closed = await closeIdleCustomerSessions();
-    expect(closed).toBeGreaterThanOrEqual(1);
-
-    const session = await prisma.diningSession.findUniqueOrThrow({ where: { id: sessionId } });
-    expect(session.status).toBe("CLOSED");
-    const table = await prisma.cafeTable.findUniqueOrThrow({ where: { id: tableId } });
-    expect(table.status).toBe("AVAILABLE");
-  });
-});
-
-describe("frictionless UX", () => {
-  it("start-session creates PENDING, waiter confirms, then ordering works", async () => {
-    await resetTable();
-    const res = await request(app)
-      .post(`/api/public/tables/${tableToken}/start-session`)
-      .send({});
-    expect(res.status).toBe(201);
-    expect(res.body.session.status).toBe("PENDING");
-    expect(res.body.canOrder).toBe(false);
-    expect(res.body.sessionToken).toBeNull();
-    const sessionId = res.body.session.id as string;
-
-    const c = await request(app)
-      .post(`/api/staff/sessions/${sessionId}/confirm`)
-      .set("Authorization", `Bearer ${waiterToken}`)
-      .send({});
-    expect(c.status).toBe(200);
-    expect(c.body.session.status).toBe("ACTIVE");
-
-    const tok = await sessionToken();
-    expect(tok).toBeTruthy();
-    const order = await placeOrder(tok as string, [{ menuItemId: latteId, quantity: 1 }]);
-    expect(order.status).toBe(201);
-    await closeSessionClean(sessionId);
+    await closeSessionClean(first.sessionId);
+    const next = await openOrderable();
+    expect((await joinVisit(code)).status).toBe(401);
+    expect((await request(app).post("/api/public/tables/" + tableToken + "/session").send({})).status).toBe(422);
+    const receipt = await request(app).get("/api/public/sessions/" + first.sessionId + "/bill")
+      .set("x-session-token", first.token);
+    expect(receipt.status).toBe(200);
+    expect(receipt.body.bill.status).toBe("PAID");
+    const denied = await request(app).get("/api/public/sessions/" + next.sessionId + "/orders")
+      .set("x-session-token", first.token);
+    expect(denied.status).toBe(401);
+    await closeSessionClean(next.sessionId);
   });
 
   it("customer can cancel a queued item and the bill preview excludes it", async () => {

@@ -8,17 +8,16 @@ Money fields are integer minor units (`*Minor`). Validation failures return `422
 | Method | Path | Auth | Body | Notes |
 |--------|------|------|------|-------|
 | POST | `/login` | public | `{email,password}` | rate-limited; sets cookie; returns `{token,user}` |
-| POST | `/logout` | public | — | clears cookie |
+| POST | `/logout` | public | ? | clears the cookie, revokes the presented staff token, disconnects its live connection |
 | GET | `/me` | any | — | current user |
 
 Roles: `CUSTOMER`, `WAITER`, `KITCHEN`, `ADMIN`.
 
 ## Customer session authorization
 
-Customers are account-less. `GET /public/tables/:tableCode` resolves the QR token and, when a
-session is orderable, mints a **session-scoped token** (signed JWT, claim `{scope:"customer",
-sessionId, tableId}`). The SPA stores it and sends it as the `x-session-token` header on every
-subsequent customer call. The server never trusts a client-supplied session/table id: it uses the
+Customers scan the printed table QR to browse. A waiter opens the visit and shares a visit code.
+The browser exchanges that code for a token scoped to the visit and sends it in the
+`x-session-token` header. The server never trusts a client-supplied session/table id: it uses the
 token's `sessionId`, and rejects requests whose token session does not match the resource. A new
 order with a token for a **closed** session is rejected with `409 SESSION_CLOSED`. A retry with
 the same session token and idempotency key can still recover an order that already committed.
@@ -32,17 +31,16 @@ never internal IDs, status, or any authorization claim. Admin table endpoints re
 `qrUrl`; the web app renders the QR image client-side from it (`qrcode`, error correction level M),
 so no image files are stored. The token is stable for the life of the table unless rotated, and
 rotation invalidates the old link (the physical code must be reprinted). The QR identifies the
-table only: ordering eligibility is re-checked server-side on every lookup and every order
-submission.
+table. The visit code establishes ordering eligibility, which the server re-checks on every submission.
 
 ## Public (`/api/public`)
 | Method | Path | Auth | Notes |
 |--------|------|------|-------|
 | GET | `/menu` | public | categories + items + variants + addons + settings |
-| GET | `/tables/:tableCode` | public | resolve QR token -> `{table, session, canOrder, orderable, sessionToken}`. `orderable:true` for an `AVAILABLE` table with no session (the session opens lazily on first order); `canOrder` stays `true` only for an `ACTIVE` session. A `PENDING` session is returned with `canOrder:false`; rate-limited (`RATE_LIMIT_MAX`); payload carries no internal IDs (404 for unknown/inactive tokens) |
-| POST | `/tables/:tableCode/session` | public | **QR-first lazy open.** Returns the table's current session or opens an `ACTIVE` one under a table row lock. A second phone or a retry gets the same session. Returns `{table, session, canOrder, orderable, sessionToken}`. Ordering stays paused in `BILL_REQUESTED` and `PAYMENT_PENDING`. Opening records `SESSION_OPENED` with `{source:"customer_qr"}` and emits `session.opened`. Uses `SESSION_RATE_LIMIT_MAX`. |
-| POST | `/tables/:tableCode/start-session` | public | Legacy customer "ask a waiter" flow: creates (or returns) a `PENDING` session for a waiter to confirm; never mints a token while pending; audited `SESSION_REQUESTED`. The QR-first client no longer uses this; calling `/session` promotes a leftover `PENDING` row to `ACTIVE` |
-| POST | `/orders` | `x-session-token` | create order; body `{idempotencyKey, items[]}` (no table/session/client prices); 409 `SESSION_CLOSED`; prices computed server-side |
+| GET | `/tables/:tableCode` | public | returns the table label as `{table:{number}}` |
+| POST | `/tables/:tableCode/session` | public | exchanges `{visitCode}` for `{session:{id,status},sessionToken}` on an active visit |
+| GET | `/sessions/:sessionId` | `x-session-token` | returns the authorized visit and its table label |
+| POST | `/orders` | `x-session-token` | verifies the cart against current catalog pricing. A price change returns `409 PRICE_CHANGED` with current unit prices in line order |
 | GET | `/sessions/:sessionId/bill` | `x-session-token` | bill view: snapshot when generated, otherwise a preview from non-cancelled items; returns `{bill, paidMinor, dueMinor, isPreview, settings:{cafeName,currency,upiId}}` |
 | POST | `/order-items/:itemId/cancel` | `x-session-token` | customer cancels their own `QUEUED` item `{reason?}`; later states are rejected |
 | GET | `/orders/:orderId` | `x-session-token` | order + per-item status (404 if not in the token's session) |
@@ -50,8 +48,7 @@ submission.
 | POST | `/sessions/:sessionId/request-bill` | `x-session-token` | marks session `BILL_REQUESTED` |
 | POST | `/sessions/:sessionId/assistance` | `x-session-token` | create assistance request |
 
-Order item input: `{menuItemId, variantId?, addonIds?, quantity, specialInstructions?}`.
-Client-sent prices/totals are ignored.
+Order item input includes `menuItemId`, optional `variantId` and `addonIds`, `quantity`, optional `specialInstructions`, and `expectedUnitPriceMinor`. The server uses the expected price only to check customer confirmation and calculates the charge from the catalog.
 
 ## Staff (`/api/staff`) — JWT required, role-gated
 | Method | Path | Role | Notes |
@@ -63,16 +60,18 @@ Client-sent prices/totals are ignored.
 | POST | `/tables/:tableId/sessions` | WAITER/ADMIN | open session directly (409 if one active) |
 | POST | `/sessions/:sessionId/confirm` | WAITER/ADMIN | confirm a customer-requested `PENDING` session -> `ACTIVE`; no-op if already active; audited `SESSION_CONFIRMED` |
 | GET | `/sessions/:sessionId` | WAITER/ADMIN | session detail |
+| GET | `/sessions/:sessionId/visit-code` | WAITER/ADMIN | returns the active visit code for staff to share at the table |
 | POST | `/sessions/:sessionId/close` | WAITER/ADMIN | 409 `UNPAID_BALANCE`, `UNRESOLVED_ORDERS`, or `UNBILLED_ORDERS` |
 | POST | `/sessions/:sessionId/reopen` | ADMIN | audited reopen |
-| GET | `/orders` | KITCHEN/WAITER/ADMIN | `?status=A,B` filter (derived summary statuses) |
+| GET | `/orders` | KITCHEN/WAITER/ADMIN | optional `status` filter, `limit` (default 50, max 100), and `cursor`. Returns `{orders,nextCursor}` |
+| GET | `/orders/active` | KITCHEN/WAITER/ADMIN | kitchen queue with queued, preparing, and ready dishes |
 | GET | `/orders/:orderId` | KITCHEN/WAITER/ADMIN | order detail incl. item statuses + history |
 | GET | `/order-items/ready` | WAITER/ADMIN | ready-dish pickup queue (oldest first) |
 | PATCH | `/order-items/:itemId/status` | KITCHEN/WAITER/ADMIN | transition one item; role + legality enforced; 409 `INVALID_TRANSITION` |
 | POST | `/order-items/:itemId/cancel` | KITCHEN/WAITER/ADMIN | cancel one item `{reason?}`; post-prep cancel requires supervisor (WAITER/ADMIN) |
 | POST | `/bills/generate` | WAITER/ADMIN | Takes `{sessionId}`. Creates an immutable bill for served orders that still need billing once all dishes are served or cancelled. Retries reuse the existing bill when nothing new needs billing. Closed sessions return 409 `SESSION_CLOSED`. |
 | GET | `/bills/:billId` | WAITER/ADMIN | bill + lines + payments |
-| POST | `/payments` | WAITER/ADMIN | `{billId,amountMinor,method,reference?}`; 409 overpay/already-paid |
+| POST | `/payments` | WAITER/ADMIN | includes `billId`, `amountMinor`, `method`, UUID `idempotencyKey`, and optional `reference`. Retry the same operation with the same key and details |
 | GET | `/assistance` | WAITER/ADMIN | open requests |
 | PATCH | `/assistance/:id` | WAITER/ADMIN | update status |
 | GET/POST | `/admin/users` | ADMIN | list / create staff |
@@ -118,11 +117,10 @@ Rooms are assigned **server-side**; clients cannot name their own room:
 Events emitted (notifications — always re-fetch state over REST):
 `order.created`, `order.updated`, `order_item.status_changed`, `order_item.ready`,
 `order_item.served`, `bill.requested`, `session.opened`, `session.closed`, `session.reopened`,
-`assistance_request.created`, `menu.updated` (broadcast so "86'd" items disappear for
+`bill.updated`, `assistance_request.created`, `assistance_request.updated`, `menu.updated` (broadcast so "86'd" items disappear for
 customers and staff immediately).
 
-Staff sockets are revalidated against the database on connect, so deactivated accounts and role
-changes take effect immediately (matching HTTP auth).
+Staff access is checked during each socket handshake. Role changes and deactivation disconnect the account?s active sockets. Logout disconnects the presented token?s sockets and revokes that token until its expiry.
 
 ## Concurrency & idempotency
 - `POST /orders` requires a client-generated `idempotencyKey`; retrying the same key on the same

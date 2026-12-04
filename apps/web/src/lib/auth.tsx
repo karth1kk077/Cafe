@@ -44,13 +44,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("cafe_token", r.token);
     setToken(r.token);
     setUser(r.user);
-    // Socket.io is only needed once a realtime screen mounts; keep it out of
-    // the landing/login entry bundle.
-    void import("./socket").then(({ reconnectWithToken }) => reconnectWithToken(r.token));
     return r.user;
   };
 
   const logout = async () => {
+    const { disconnectSocket } = await import("./socket");
+    disconnectSocket();
     try {
       await api.post("/auth/logout");
     } catch {

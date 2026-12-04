@@ -13,13 +13,25 @@ async function generateBillNumber(tx: Tx) {
   return `BILL-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${seq}`;
 }
 
-async function assertBillItemsServed(tx: Tx, lines: Array<{ orderId: string }>) {
+async function billItemsServed(tx: Tx, lines: Array<{ orderId: string }>) {
   const servedCount = await tx.orderItem.count({
     where: { orderId: { in: [...new Set(lines.map((line) => line.orderId))] }, status: "SERVED" },
   });
-  if (servedCount !== lines.length) {
-    throw new ConflictError("This bill contains dishes that were cancelled. Ask an administrator to reconcile it.", "BILL_ITEMS_CHANGED");
-  }
+  return servedCount === lines.length;
+}
+
+function changedItemsError() {
+  return new ConflictError("This bill contains dishes that were cancelled. Ask an administrator to reconcile it.", "BILL_ITEMS_CHANGED");
+}
+
+async function collectionIssue(tx: Tx, bill: { sessionId: string; lineItems: Array<{ orderId: string }> }) {
+  const unresolved = await tx.orderItem.findFirst({
+    where: { order: { sessionId: bill.sessionId }, ...unresolvedItems() },
+    select: { id: true },
+  });
+  if (unresolved) return new ConflictError("Serve or cancel all dishes before recording payment", "UNRESOLVED_ORDERS");
+  if (!(await billItemsServed(tx, bill.lineItems))) return changedItemsError();
+  return null;
 }
 
 // Build an immutable snapshot of the served orders that still need billing.
@@ -44,7 +56,7 @@ export async function generateBill(sessionId: string, actor: { id: string }) {
       include: billDetails,
     });
     if (existingOpen) {
-      await assertBillItemsServed(tx, existingOpen.lineItems);
+      if (!(await billItemsServed(tx, existingOpen.lineItems))) throw changedItemsError();
       if (existingOpen.totalMinor !== 0) return existingOpen;
       // Older versions left rounded-to-zero bills open even though no payment was due.
       await tx.bill.updateMany({
@@ -130,7 +142,10 @@ export async function getSessionBillView(sessionId: string) {
           where: { status: { not: "VOID" } },
           orderBy: { createdAt: "desc" },
           take: 1,
-          include: billDetails,
+          include: {
+            lineItems: true,
+            payments: { select: { id: true, amountMinor: true, method: true, status: true, createdAt: true } },
+          },
         },
       },
     }),
@@ -143,12 +158,15 @@ export async function getSessionBillView(sessionId: string) {
     const paidMinor = bill.payments
       .filter((p) => p.status === "COMPLETED")
       .reduce((sum, p) => sum + p.amountMinor, 0);
+    const dueMinor = Math.max(0, bill.totalMinor - paidMinor);
+    const canPayWithUpi = settings.upiId && bill.currency === "INR" && dueMinor > 0
+      && (bill.status === "OPEN" || bill.status === "PARTIAL") && !(await collectionIssue(prisma, bill));
     return {
       bill,
       paidMinor,
-      dueMinor: Math.max(0, bill.totalMinor - paidMinor),
+      dueMinor,
       isPreview: false,
-      settings: { cafeName: settings.cafeName, currency: settings.currency, upiId: settings.upiId },
+      settings: { cafeName: settings.cafeName, currency: bill.currency, upiId: canPayWithUpi ? settings.upiId : null },
     };
   }
 
@@ -197,12 +215,12 @@ export async function getSessionBillView(sessionId: string) {
     paidMinor: 0,
     dueMinor: totalMinor,
     isPreview: true,
-    settings: { cafeName: settings.cafeName, currency: settings.currency, upiId: settings.upiId },
+    settings: { cafeName: settings.cafeName, currency: settings.currency, upiId: null },
   };
 }
 
 export async function recordPayment(
-  input: { billId: string; amountMinor: number; method: "CASH" | "OTHER"; reference?: string },
+  input: { billId: string; idempotencyKey: string; amountMinor: number; method: "CASH" | "OTHER"; reference?: string },
   actor: { id: string }
 ) {
   return prisma.$transaction(async (tx) => {
@@ -210,17 +228,18 @@ export async function recordPayment(
     await tx.$queryRaw`SELECT id FROM "Bill" WHERE id = ${input.billId}::uuid FOR UPDATE`;
     const fresh = await tx.bill.findUnique({ where: { id: input.billId }, include: billDetails });
     if (!fresh) throw new NotFoundError("Bill not found");
+    const previous = fresh.payments.find((p) => p.idempotencyKey === input.idempotencyKey);
+    if (previous) {
+      if (previous.amountMinor !== input.amountMinor || previous.method !== input.method || previous.reference !== (input.reference ?? null)) {
+        throw new ConflictError("This payment key was already used with different payment details", "IDEMPOTENCY_CONFLICT");
+      }
+      return { payment: previous, bill: fresh, replayed: true };
+    }
     if (fresh.status === "PAID") throw new ConflictError("Bill already paid", "ALREADY_PAID");
     if (fresh.status === "VOID") throw new ConflictError("Bill is void", "BILL_VOID");
 
-    const unresolved = await tx.orderItem.findFirst({
-      where: { order: { sessionId: fresh.sessionId }, ...unresolvedItems() },
-      select: { id: true },
-    });
-    if (unresolved) {
-      throw new ConflictError("Serve or cancel all dishes before recording payment", "UNRESOLVED_ORDERS");
-    }
-    await assertBillItemsServed(tx, fresh.lineItems);
+    const issue = await collectionIssue(tx, fresh);
+    if (issue) throw issue;
 
     const paidSoFar = fresh.payments
       .filter((p) => p.status === "COMPLETED")
@@ -233,6 +252,7 @@ export async function recordPayment(
     const payment = await tx.payment.create({
       data: {
         billId: input.billId,
+        idempotencyKey: input.idempotencyKey,
         amountMinor: input.amountMinor,
         method: input.method,
         reference: input.reference ?? null,
@@ -243,7 +263,7 @@ export async function recordPayment(
 
     const newPaid = paidSoFar + input.amountMinor;
     const newStatus = newPaid >= fresh.totalMinor ? "PAID" : "PARTIAL";
-    await tx.bill.update({ where: { id: input.billId }, data: { status: newStatus } });
+    const bill = await tx.bill.update({ where: { id: input.billId }, data: { status: newStatus }, include: billDetails });
 
     await tx.auditLog.create({
       data: {
@@ -255,6 +275,6 @@ export async function recordPayment(
       },
     });
 
-    return { payment, bill: await tx.bill.findUnique({ where: { id: input.billId }, include: { payments: true } }) };
+    return { payment, bill, replayed: false };
   });
 }

@@ -75,15 +75,18 @@ export function BillCard({
         </div>
       </div>
 
-      {upiLink && data.dueMinor > 0 && (
-        <a className="btn btn-accent mt-3 w-full" href={upiLink}>
-          Pay with UPI
-        </a>
+      {!data.isPreview && upiLink && data.dueMinor > 0 && (
+        <div>
+          <a className="btn btn-accent mt-3 w-full" href={upiLink}>
+            Pay with UPI
+          </a>
+          <p className="mt-2 text-xs text-muted">A team member will verify the payment before recording it.</p>
+        </div>
       )}
 
       {data.isPreview && (
         <p className="mt-3 text-xs text-muted">
-          This is a running total. It becomes the final bill when a team member closes your table.
+          This is a running total. It becomes the final bill when a team member generates your bill.
         </p>
       )}
     </section>

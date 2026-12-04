@@ -58,23 +58,9 @@ export async function getAdminMenu() {
 
 export async function resolveTableByCode(qrToken: string) {
   const table = await prisma.cafeTable.findUnique({
-    where: { qrToken },
-    include: {
-      sessions: {
-          // PENDING is included so the customer sees "waiting for staff" instead
-          // of a Start-ordering button; `canOrder` still requires ACTIVE.
-          where: { status: { in: ["PENDING", "ACTIVE", "BILL_REQUESTED", "PAYMENT_PENDING"] } },
-        orderBy: { openedAt: "desc" },
-        take: 1,
-      },
-    },
+    where: { qrToken, isActive: true },
+    select: { number: true },
   });
-  if (!table || !table.isActive) throw new NotFoundError("Table not found");
-  const activeSession = table.sessions[0] ?? null;
-  return { table, activeSession };
-}
-
-export async function assertActiveSessionByTableCode(qrToken: string) {
-  const { table, activeSession } = await resolveTableByCode(qrToken);
-  return { table, session: activeSession };
+  if (!table) throw new NotFoundError("Table not found");
+  return table;
 }

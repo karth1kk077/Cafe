@@ -1,12 +1,12 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
-import { CreateOrderSchema } from "@cafe/shared";
+import { CreateOrderSchema, JoinVisitSchema } from "@cafe/shared";
 import { asyncHandler } from "../lib/asyncHandler.js";
 import { config } from "../config/index.js";
 import { UnauthorizedError, NotFoundError } from "../lib/errors.js";
 import { getPublicMenu, resolveTableByCode, getSettings } from "../services/menuService.js";
 import { createOrder, getOrder } from "../services/orderService.js";
-import { openCustomerSession, requestBill, requestSession } from "../services/sessionService.js";
+import { joinVisit, requestBill } from "../services/sessionService.js";
 import { cancelCustomerOrderItem } from "../services/orderItemService.js";
 import { getSessionBillView } from "../services/billingService.js";
 import { signCustomerSessionToken } from "../lib/customerSession.js";
@@ -18,10 +18,13 @@ import {
   emitAssistance,
   emitItemStatus,
   emitOrderUpdated,
-  emitSessionOpened,
 } from "../socket/index.js";
 
 export const publicRouter = Router();
+publicRouter.use((req, res, next) => {
+  if (req.path !== "/menu") res.set("Cache-Control", "no-store");
+  next();
+});
 
 const orderLimiter = rateLimit({
   windowMs: config.RATE_LIMIT_WINDOW_MS,
@@ -40,9 +43,8 @@ const tableLookupLimiter = rateLimit({
   message: { error: { code: "RATE_LIMITED", message: "Too many requests. Please slow down." } },
 });
 
-// Opening a session writes state, so it gets a much tighter per-IP budget than
-// a read-only lookup. A table only needs this once per visit.
-const sessionOpenLimiter = rateLimit({
+// Limit attempts to exchange the waiter-issued code for a guest token.
+const visitJoinLimiter = rateLimit({
   windowMs: config.RATE_LIMIT_WINDOW_MS,
   max: config.SESSION_RATE_LIMIT_MAX,
   standardHeaders: true,
@@ -58,82 +60,38 @@ publicRouter.get(
   })
 );
 
-// Resolve a table + its active session from an unpredictable QR token. When a
-// session is orderable, mint a session-scoped token the customer uses for the
-// rest of their visit (spec 6.1). No internal IDs or admin data in the payload.
 publicRouter.get(
   "/tables/:tableCode",
   tableLookupLimiter,
   asyncHandler(async (req, res) => {
-    const { table, activeSession } = await resolveTableByCode(String(req.params.tableCode));
-    const canOrder = activeSession?.status === "ACTIVE";
-    // An AVAILABLE table is orderable even before a session exists: the session
-    // is opened lazily on the first order (not on scan), so the menu can show
-    // Add buttons without turning browsing into an occupied table.
-    const orderable = activeSession ? canOrder : table.status === "AVAILABLE";
-    res.json({
-      table: { number: table.number, status: table.status },
-      session: activeSession
-        ? { id: activeSession.id, status: activeSession.status, openedAt: activeSession.openedAt }
-        : null,
-      canOrder,
-      orderable,
-      sessionToken: canOrder && activeSession ? signCustomerSessionToken(activeSession.id, table.id) : null,
-    });
+    const table = await resolveTableByCode(String(req.params.tableCode));
+    res.json({ table });
   })
 );
 
-// Lazily open (or join) the table's orderable session. Called by the customer
-// client when they first place an order, never on a bare scan. Idempotent:
-// a second phone joins the same ACTIVE session; a retry returns the same row.
 publicRouter.post(
   "/tables/:tableCode/session",
-  sessionOpenLimiter,
+  visitJoinLimiter,
   asyncHandler(async (req, res) => {
-    const { table } = await resolveTableByCode(String(req.params.tableCode));
-    const { session, created } = await openCustomerSession(table.id);
-    const canOrder = session.status === "ACTIVE";
-    if (created) {
-      emitSessionOpened(
-        {
-          sessionId: session.id,
-          tableNumber: table.number,
-          status: session.status,
-          source: "customer_qr",
-        },
-        session.id
-      );
-    }
-    res.status(created ? 201 : 200).json({
-      table: { number: table.number, status: canOrder ? "OCCUPIED" : table.status },
-      session: { id: session.id, status: session.status, openedAt: session.openedAt },
-      canOrder,
-      orderable: canOrder,
-      sessionToken: canOrder ? signCustomerSessionToken(session.id, table.id) : null,
+    const { visitCode } = JoinVisitSchema.parse(req.body);
+    const session = await joinVisit(String(req.params.tableCode), visitCode);
+    res.set("Cache-Control", "no-store").json({
+      session: { id: session.id, status: session.status },
+      sessionToken: signCustomerSessionToken(session.id, session.tableId),
     });
   })
 );
 
-// Customer-initiated "start ordering". Creates a PENDING session that a waiter
-// confirms with one tap; no session token is minted until it is ACTIVE, so the
-// server's ordering rules are unchanged.
-publicRouter.post(
-  "/tables/:tableCode/start-session",
-  tableLookupLimiter,
+publicRouter.get(
+  "/sessions/:sessionId",
+  requireCustomerSession(),
   asyncHandler(async (req, res) => {
-    const { table } = await resolveTableByCode(String(req.params.tableCode));
-    await requestSession(table.id);
-    const { table: freshTable, activeSession } = await resolveTableByCode(String(req.params.tableCode));
-    const canOrder = activeSession?.status === "ACTIVE";
-    res.status(201).json({
-      table: { number: freshTable.number, status: freshTable.status },
-      session: activeSession
-        ? { id: activeSession.id, status: activeSession.status, openedAt: activeSession.openedAt }
-        : null,
-      canOrder,
-      sessionToken:
-        canOrder && activeSession ? signCustomerSessionToken(activeSession.id, freshTable.id) : null,
+    const session = await prisma.diningSession.findUnique({
+      where: { id: req.customerSession!.sessionId },
+      select: { id: true, status: true, table: { select: { number: true } } },
     });
+    if (!session) throw new NotFoundError("Visit not found");
+    res.set("Cache-Control", "no-store").json({ session });
   })
 );
 

@@ -30,7 +30,9 @@ export interface PendingCheckout {
   session: StoredSession;
   payload: {
     idempotencyKey: string;
-    items: Pick<StoredCartLine, "menuItemId" | "variantId" | "addonIds" | "quantity" | "specialInstructions">[];
+    items: Array<Pick<StoredCartLine, "menuItemId" | "variantId" | "addonIds" | "quantity" | "specialInstructions"> & {
+      expectedUnitPriceMinor?: number;
+    }>;
   };
 }
 
@@ -64,7 +66,12 @@ export function loadCart(tableCode: string): StoredCart {
 
 export function saveSession(tableCode: string, session: StoredSession | null): void {
   try {
-    if (session) localStorage.setItem(KEY(tableCode), JSON.stringify(session));
+    if (session) {
+      const previous = loadSession(tableCode);
+      if (previous) localStorage.setItem(KEY(previous.sessionId), JSON.stringify(previous));
+      localStorage.setItem(KEY(tableCode), JSON.stringify(session));
+      localStorage.setItem(KEY(session.sessionId), JSON.stringify(session));
+    }
     else localStorage.removeItem(KEY(tableCode));
   } catch {
     /* storage unavailable */

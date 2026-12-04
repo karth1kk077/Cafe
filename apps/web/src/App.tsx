@@ -87,7 +87,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/t/:tableCode" element={<CustomerMenu />} />
-          <Route path="/t/:tableCode/orders" element={<OrderTracking />} />
+          <Route path="/t/:tableCode/orders/:visitId?" element={<OrderTracking />} />
           <Route path="/login" element={<LoginPage />} />
           <Route
             path="/kitchen"

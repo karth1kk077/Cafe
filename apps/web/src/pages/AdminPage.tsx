@@ -202,7 +202,7 @@ export function AdminPage() {
             <button
               className="btn btn-ghost btn-icon !min-h-10 !border-white/20 !bg-white/10 !text-white"
               aria-label="Exit admin"
-              onClick={() => { logout(); location.href = "/login"; }}
+              onClick={() => { void logout().then(() => { location.href = "/login"; }); }}
             >
               <LogOutIcon size={17} />
             </button>

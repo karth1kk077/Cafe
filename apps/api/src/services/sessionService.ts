@@ -1,8 +1,7 @@
-import { randomUUID } from "crypto";
-import bcrypt from "bcryptjs";
+import { matchesVisitCode, visitCodeFor } from "../lib/customerSession.js";
 import { prisma } from "../lib/prisma.js";
 import { config } from "../config/index.js";
-import { ConflictError, NotFoundError, SessionClosedError } from "../lib/errors.js";
+import { ConflictError, NotFoundError, SessionClosedError, UnauthorizedError } from "../lib/errors.js";
 import type { SessionStatus } from "@prisma/client";
 
 const ACTIVE_STATUSES: SessionStatus[] = [
@@ -12,12 +11,7 @@ const ACTIVE_STATUSES: SessionStatus[] = [
   "PAYMENT_PENDING",
 ];
 
-/**
- * A non-login system actor used for sessions opened directly by a customer QR
- * scan. `DiningSession.openedBy` stays a required-in-practice FK without a
- * migration, and the account never appears in staff user lists. The password
- * hash is random and unusable, so nobody can sign in as this account.
- */
+// Legacy customer-opened sessions still use this actor for idle cleanup.
 export const SELF_SERVICE_EMAIL = "system+self-service@cafe.local";
 
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
@@ -44,64 +38,9 @@ export function ordersWithoutPaidBill() {
   return { billItems: { none: { bill: { status: "PAID" as const } } } };
 }
 
-async function ensureSelfServiceUser(tx: Tx): Promise<string> {
-  const existing = await tx.user.findUnique({
-    where: { email: SELF_SERVICE_EMAIL },
-    select: { id: true },
-  });
-  if (existing) return existing.id;
-  const user = await tx.user.upsert({
-    where: { email: SELF_SERVICE_EMAIL },
-    update: {},
-    create: {
-      email: SELF_SERVICE_EMAIL,
-      name: "Self-service",
-      role: "CUSTOMER",
-      passwordHash: await bcrypt.hash(randomUUID(), 10),
-    },
-    select: { id: true },
-  });
-  return user.id;
-}
-
 export interface Actor {
   id: string;
   role: string;
-}
-
-/**
- * A customer at a table can ask to start ordering from the QR page. This
- * creates a PENDING session: nobody can order yet, but the request appears on
- * the waiter dashboard for a one-tap confirmation. Existing open sessions are
- * returned unchanged so a double tap is harmless.
- */
-export async function requestSession(tableId: string) {
-  return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM "CafeTable" WHERE id = ${tableId}::uuid FOR NO KEY UPDATE`;
-    const table = await tx.cafeTable.findUnique({ where: { id: tableId } });
-    if (!table || !table.isActive) throw new NotFoundError("Table not found");
-
-    const existing = await tx.diningSession.findFirst({
-      where: { tableId, status: { in: ACTIVE_STATUSES } },
-      orderBy: { openedAt: "desc" },
-    });
-    if (existing) return existing;
-
-    const session = await tx.diningSession.create({
-      data: { tableId, status: "PENDING", openedBy: null },
-    });
-    await tx.cafeTable.update({ where: { id: tableId }, data: { status: "OCCUPIED" } });
-    await tx.auditLog.create({
-      data: {
-        actorId: null,
-        action: "SESSION_REQUESTED",
-        entityType: "DiningSession",
-        entityId: session.id,
-        metadata: { tableId },
-      },
-    });
-    return session;
-  });
 }
 
 /** Waiter confirmation of a customer-requested PENDING session. */
@@ -159,67 +98,27 @@ export async function openSession(tableId: string, actor: Actor) {
   });
 }
 
-/**
- * Lazily open (or join) the orderable session for a table from a customer QR
- * scan. This is deliberately idempotent: a second phone scanning the same QR
- * joins the existing session, and a retry after a flaky connection returns the
- * same row instead of creating a second one. The table row is locked FOR UPDATE
- * so two simultaneous first orders cannot open two sessions.
- *
- * PENDING sessions created by the legacy "start ordering" flow are promoted to
- * ACTIVE here, because the QR-first flow no longer requires a waiter hand-off.
- */
-export async function openCustomerSession(tableId: string) {
+export async function getStaffVisitCode(sessionId: string) {
+  const session = await prisma.diningSession.findUnique({
+    where: { id: sessionId, status: "ACTIVE", table: { isActive: true } },
+    select: { id: true },
+  });
+  if (!session) throw new NotFoundError("Active visit not found");
+  return visitCodeFor(session.id);
+}
+
+export async function joinVisit(tableCode: string, visitCode: string) {
   return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM "CafeTable" WHERE id = ${tableId}::uuid FOR NO KEY UPDATE`;
-    const table = await tx.cafeTable.findUnique({ where: { id: tableId } });
-    if (!table || !table.isActive) throw new NotFoundError("Table not found");
-
-    const existing = await tx.diningSession.findFirst({
-      where: { tableId, status: { in: ACTIVE_STATUSES } },
-      orderBy: { openedAt: "desc" },
-    });
-
-    if (existing && existing.status !== "PENDING") {
-      return { session: existing, created: false };
+    const [session] = await tx.$queryRaw<Array<{ id: string; tableId: string; status: "ACTIVE" }>>`
+      SELECT s.id, s."tableId", s.status FROM "DiningSession" s
+      JOIN "CafeTable" t ON t.id = s."tableId"
+      WHERE t."qrToken" = ${tableCode} AND t."isActive" AND s.status = 'ACTIVE'
+      FOR SHARE OF s
+    `;
+    if (!session || !matchesVisitCode(session.id, visitCode)) {
+      throw new UnauthorizedError("The visit code does not match an open visit at this table");
     }
-
-    const systemUserId = await ensureSelfServiceUser(tx);
-
-    if (existing) {
-      // Promote a legacy waiter-gated PENDING session without creating a
-      // second session for the same group.
-      const session = await tx.diningSession.update({
-        where: { id: existing.id },
-        data: { status: "ACTIVE", openedBy: existing.openedBy ?? systemUserId },
-      });
-      await tx.cafeTable.update({ where: { id: tableId }, data: { status: "OCCUPIED" } });
-      await tx.auditLog.create({
-        data: {
-          actorId: systemUserId,
-          action: "SESSION_OPENED",
-          entityType: "DiningSession",
-          entityId: session.id,
-          metadata: { tableId, source: "customer_qr", promotedFrom: "PENDING" },
-        },
-      });
-      return { session, created: true };
-    }
-
-    const session = await tx.diningSession.create({
-      data: { tableId, openedBy: systemUserId, status: "ACTIVE" },
-    });
-    await tx.cafeTable.update({ where: { id: tableId }, data: { status: "OCCUPIED" } });
-    await tx.auditLog.create({
-      data: {
-        actorId: systemUserId,
-        action: "SESSION_OPENED",
-        entityType: "DiningSession",
-        entityId: session.id,
-        metadata: { tableId, source: "customer_qr" },
-      },
-    });
-    return { session, created: true };
+    return session;
   });
 }
 
