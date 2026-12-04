@@ -16,6 +16,7 @@ Copy `.env.example` to `.env` and fill in real values. Never commit `.env`.
 | `COOKIE_SAME_SITE` | SameSite policy | `none` if cross-site + HTTPS, else `lax` |
 | `WEB_ORIGIN` | CORS origin | your real frontend origin |
 | `API_PORT` | API port | 4000 default |
+| `TRUST_PROXY_IP` | IP address of the reverse proxy that connects to the API | leave unset for direct access |
 | `TAX`/currency | via Settings table | configure in admin UI |
 
 ## Local development
@@ -40,8 +41,10 @@ Seeded logins (password `Password123!`): `admin@cafe.local`, `waiter@cafe.local`
 The seed prints each table's QR route `/t/<qrToken>`.
 
 ## Docker Compose
-`docker-compose.yml` runs PostgreSQL with a healthcheck and a named volume. Extend with
-`Dockerfile.api` / `Dockerfile.web` (see `docker/`) to containerize the apps for production.
+Run `docker compose up --build` to start PostgreSQL, the API, and nginx. Access the web app,
+`/api/`, and `/socket.io/` through nginx at `http://localhost:8080`. The API container is
+reachable on Docker networks. Compose configures its proxy trust for the nginx container's
+fixed address, and nginx replaces the incoming client IP header with the connection IP.
 
 ## Production build
 ```bash
@@ -58,7 +61,13 @@ server {
   server_name cafe.example.com;
   # ssl_certificate ...; ssl_certificate_key ...;
 
-  location /api/ { proxy_pass http://127.0.0.1:4000; proxy_set_header Host $host; }
+  location /api/ {
+    proxy_pass http://127.0.0.1:4000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
   location /socket.io/ {
     proxy_pass http://127.0.0.1:4000;
     proxy_http_version 1.1;
@@ -70,6 +79,9 @@ server {
 ```
 Set `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=none` (cross-site) or `lax` (same-site),
 `WEB_ORIGIN=https://cafe.example.com`, and strong secrets.
+For this example, set `TRUST_PROXY_IP=127.0.0.1` and restrict direct access to port 4000
+to the local host. For nginx on another host, use its IP as seen by the API and restrict
+API access to that proxy.
 
 ## Migrations
 - Dev: `npm run db:migrate -- --name <name>`

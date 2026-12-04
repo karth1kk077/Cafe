@@ -11,6 +11,7 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 export function createApp() {
   const app = express();
+  app.set("trust proxy", config.TRUST_PROXY_IP || false);
 
   app.use(helmet());
   app.use(

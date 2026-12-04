@@ -26,6 +26,7 @@ const EnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DATABASE_URL: z.string().min(1, "DATABASE_URL required"),
   API_PORT: z.coerce.number().default(4000),
+  TRUST_PROXY_IP: z.union([z.ipv4(), z.ipv6(), z.literal("")]).default(""),
   WEB_ORIGIN: z.string().url().default("http://localhost:5173"),
   JWT_SECRET: z.string().min(16, "JWT_SECRET must be at least 16 chars"),
   SESSION_SECRET: z.string().min(16, "SESSION_SECRET must be at least 16 chars"),
