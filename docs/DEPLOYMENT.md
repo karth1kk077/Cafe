@@ -1,5 +1,7 @@
 # Deployment Guide
 
+For a café installation, use the [production pilot runbook](PRODUCTION-PILOT.md).
+
 ## Requirements
 - Node.js 20+ (tested on 24)
 - PostgreSQL 14+ (tested on 18)

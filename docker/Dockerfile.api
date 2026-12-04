@@ -1,5 +1,8 @@
+FROM node:24-alpine AS base
+RUN apk add --no-cache openssl
+
 # Build stage
-FROM node:24-alpine AS build
+FROM base AS build
 WORKDIR /app
 COPY package*.json ./
 COPY apps/api/package.json apps/api/
@@ -12,7 +15,7 @@ COPY prisma prisma
 RUN npx prisma generate --schema prisma/schema.prisma && npm run build -w @cafe/shared && npm run build -w @cafe/api
 
 # Runtime stage
-FROM node:24-alpine
+FROM base
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app/node_modules ./node_modules

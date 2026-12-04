@@ -1,0 +1,101 @@
+name: cafe-production
+
+x-database-url: &database-url "postgresql://cafe:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/cafe_db?schema=public"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cafe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: cafe_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [database]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cafe -d cafe_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  migrate:
+    image: cafe-api:${CAFE_RELEASE:?Set CAFE_RELEASE}
+    pull_policy: never
+    command: ["./node_modules/.bin/prisma", "migrate", "deploy", "--schema", "prisma/schema.prisma"]
+    environment:
+      DATABASE_URL: *database-url
+    networks: [database]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    image: cafe-api:${CAFE_RELEASE:?Set CAFE_RELEASE}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: *database-url
+      API_PORT: 4000
+      TRUST_PROXY_IP: 172.29.241.2
+      WEB_ORIGIN: https://${CAFE_DOMAIN:?Set CAFE_DOMAIN}
+      PUBLIC_APP_BASE_URL: https://${CAFE_DOMAIN:?Set CAFE_DOMAIN}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET}
+      COOKIE_SECURE: "true"
+      COOKIE_SAME_SITE: lax
+    networks: [database, proxy]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/ready').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  web:
+    image: cafe-web:${CAFE_RELEASE:?Set CAFE_RELEASE}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.web
+    restart: unless-stopped
+    depends_on: [api]
+    networks: [proxy]
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+    environment:
+      CAFE_DOMAIN: ${CAFE_DOMAIN:?Set CAFE_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+    networks:
+      proxy:
+        ipv4_address: 172.29.241.2
+
+networks:
+  database:
+    internal: true
+  proxy:
+    ipam:
+      config:
+        - subnet: 172.29.241.0/28
+          ip_range: 172.29.241.8/29
+
+volumes:
+  pgdata:
+  certificates:
+  caddy_config:

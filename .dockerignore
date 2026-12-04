@@ -3,4 +3,5 @@
 **/*.tsbuildinfo
 .git
 .env
+.env.*
 docs
