@@ -15,7 +15,7 @@
     "dev": "concurrently -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "npm run dev -w @cafe/api",
     "dev:web": "npm run dev -w @cafe/web",
-    "build": "npm run build -w @cafe/api && npm run build -w @cafe/web && npm run build -w @cafe/shared",
+    "build": "npm run build -w @cafe/shared && npm run build -w @cafe/api && npm run build -w @cafe/web",
     "lint": "eslint .",
     "typecheck": "tsc -b",
     "test": "vitest run",
