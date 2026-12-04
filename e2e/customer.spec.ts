@@ -85,9 +85,21 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto(`/t/${tableToken}`);
 
-  await expect(page.getByText(`Table ${tableNumber}`)).toBeVisible();
+  const menu = page.frameLocator('iframe[title="Café food ordering menu"]');
+  await expect(menu.getByRole("heading", { name: "MENU", exact: true })).toBeVisible();
   // A bare scan must not occupy the table: ordering opens on the first order.
-  await expect(page.getByText(/Browse freely/i)).toBeVisible();
+  const initialTable = await request.get(`/api/public/tables/${tableToken}`);
+  expect((await initialTable.json()).session).toBeNull();
+
+  // The imported menu keeps the design's first card, photo and category order.
+  await expect(menu.locator("#food-grid article").first().getByRole("heading")).toHaveText("Spanish Latte");
+  await expect(menu.locator("#food-grid article").first().locator("img")).toHaveAttribute("src", "/menu-photos/spanish-latte.jpg");
+  const wheel = menu.getByRole("group", { name: "Menu categories" });
+  await wheel.getByRole("button", { name: "All", exact: true, pressed: true }).first().press("ArrowRight");
+  await expect(wheel.getByRole("button", { name: "Coffee", exact: true, pressed: true }).first()).toBeFocused();
+  await expect(menu.getByRole("heading", { name: itemName })).toBeHidden();
+  await menu.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(menu.getByRole("heading", { name: itemName })).toBeVisible();
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -95,16 +107,16 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
   expect(overflow).toBeLessThanOrEqual(1);
 
   // One-tap add for a dish with no variants or add-ons.
-  await page.getByPlaceholder(/Search the menu/i).fill(itemName);
-  await expect(page.getByRole("heading", { name: itemName })).toBeVisible();
-  await page.getByRole("button", { name: /Add .* to order/i }).first().click();
-  await expect(page.getByRole("button", { name: /Review order/i })).toBeVisible();
+  await menu.getByRole("button", { name: "Add Spanish Latte to order", exact: true }).click();
+  await menu.getByRole("button", { name: `Add ${itemName} to order` }).click();
+  const reviewOrder = menu.getByRole("button", { name: "Review order, 2 items" });
+  await expect(reviewOrder).toBeVisible();
 
   // Cart survives a reload (phone browsers suspend tabs aggressively).
   await page.reload();
-  await expect(page.getByRole("button", { name: /Review order/i })).toBeVisible();
+  await expect(reviewOrder).toBeVisible();
 
-  await page.getByRole("button", { name: /Review order/i }).click();
+  await reviewOrder.click();
   await expect(page.getByRole("dialog", { name: "Your order" })).toBeVisible();
 
   // Commit the order, then simulate losing the response on the way back to the phone.
@@ -117,16 +129,20 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
   await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible();
 
   await page.reload();
-  await page.getByRole("button", { name: /Review order/i }).click();
+  await expect(menu.getByRole("button", { name: "Add Spanish Latte to order", exact: true })).toBeDisabled();
+  await reviewOrder.click();
   await page.getByRole("button", { name: /Retry order/i }).click();
   await expect(page.getByText(/Order placed/i)).toBeVisible({ timeout: 15_000 });
 
   // The session was opened lazily and the order is attached to it.
   const session = await prisma.diningSession.findFirstOrThrow({
     where: { tableId, status: "ACTIVE" },
-    include: { orders: true },
+    include: { orders: { include: { items: { include: { menuItem: true } } } } },
   });
   expect(session.orders).toHaveLength(1);
+  expect(session.orders[0].items.map((item) => item.menuItem.name)).toEqual(
+    expect.arrayContaining(["Spanish Latte", itemName])
+  );
 
   // A second phone at the same table joins the same session.
   const join = await request.get(`/api/public/tables/${tableToken}`);
@@ -139,12 +155,12 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
   const secondDevice = await browser.newContext();
   const secondPage = await secondDevice.newPage();
   await secondPage.goto(`/t/${tableToken}`);
-  await expect(secondPage.getByText(`Table ${tableNumber}`)).toBeVisible();
-  await expect(secondPage.getByPlaceholder(/Search the menu/i)).toBeVisible();
+  await expect(secondPage.frameLocator('iframe[title="Café food ordering menu"]')
+    .getByRole("heading", { name: "MENU", exact: true })).toBeVisible();
   await secondDevice.close();
 
   // Tracking screen shows the live stepper and the running bill.
-  await page.getByRole("link", { name: /Orders & bill/i }).click();
+  await menu.getByRole("button", { name: /Orders & bill/i }).click();
   await expect(page).toHaveURL(new RegExp(`/t/${tableToken}/orders`));
   await expect(page.getByRole("heading", { name: "Your order" })).toBeVisible();
   await expect(page.getByText(itemName).first()).toBeVisible();
@@ -156,7 +172,7 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
   });
   expect(login.ok()).toBeTruthy();
   const headers = { Authorization: `Bearer ${(await login.json()).token}` };
-  const item = await prisma.orderItem.findFirstOrThrow({ where: { order: { tableId } } });
+  const item = await prisma.orderItem.findFirstOrThrow({ where: { order: { tableId }, menuItemId } });
 
   for (const status of ["PREPARING", "READY"]) {
     const res = await request.patch(`/api/staff/order-items/${item.id}/status`, {

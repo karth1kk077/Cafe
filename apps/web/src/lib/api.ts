@@ -55,6 +55,7 @@ export interface PublicMenuResponse {
       name: string;
       description?: string;
       priceMinor: number;
+      sortOrder?: number;
       imageUrl?: string;
       isAvailable?: boolean;
       dietaryTags: string[];

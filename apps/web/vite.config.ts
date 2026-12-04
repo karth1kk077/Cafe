@@ -56,7 +56,7 @@ export default defineConfig({
       workbox: {
         navigateFallback: "/index.html",
         // Never answer an API or websocket request with the app shell.
-        navigateFallbackDenylist: [/^\/api\//, /^\/socket\.io\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/socket\.io\//, /^\/bistro-menu\//],
         cleanupOutdatedCaches: true,
         globPatterns: ["**/*.{js,css,html,png,svg,ico,webmanifest}"],
         runtimeCaching: [

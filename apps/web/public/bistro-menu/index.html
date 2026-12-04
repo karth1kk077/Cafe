@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hyve Speciality Coffee | Menu</title>
+<link rel="stylesheet" href="utilities.css">
+<link rel="stylesheet" href="design.css">
+</head>
+<body>
+<div id="phone-frame" class="relative w-full max-w-[390px] h-[844px] max-h-[94vh] bg-cafe-50 rounded-[44px] shadow-phone overflow-hidden flex flex-col border border-neutral-300/60">
+
+        <!-- Soft Atmospheric Header Backdrop -->
+        <div class="absolute inset-x-0 top-0 h-[238px] bg-gradient-to-b from-cafe-100/95 via-cafe-50/85 to-transparent pointer-events-none z-0"></div>
+
+        <!-- Top Mobile Status Bar with Pill Notch (Matches Reference Sketch) -->
+        <div class="relative text-cafe-900 px-6 pt-3 pb-1 flex items-center justify-between text-[11px] font-semibold tracking-wide z-30 shrink-0">
+            <span id="status-time">9:41</span>
+            <!-- Top Pill Notch -->
+            <div class="w-24 h-5 bg-cafe-950 rounded-full border border-cafe-800/40 shadow-inner"></div>
+            <div class="flex items-center gap-1.5 text-cafe-900">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="wifi" aria-hidden="true" class="lucide lucide-wifi w-3.5 h-3.5"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.859a10 10 0 0 1 14 0"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="battery-charging" aria-hidden="true" class="lucide lucide-battery-charging w-4 h-4"><path d="m11 7-3 5h4l-3 5"></path><path d="M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935"></path><path d="M22 14v-4"></path><path d="M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936"></path></svg>
+            </div>
+        </div>
+
+        <!-- Centered "MENU" Header Beneath the Top Pill Notch (Matches Reference Sketch) -->
+        <header class="relative px-5 pt-1 pb-0.5 flex items-center justify-center z-20 shrink-0">
+            <div class="text-center">
+                <h1 class="font-display text-[22px] font-bold tracking-[0.22em] text-cafe-950 uppercase leading-none">MENU</h1>
+                <p class="text-[9.5px] uppercase tracking-[0.16em] text-cafe-700/80 font-semibold mt-1">Hyve Speciality Coffee · Alwal</p>
+            </div>
+            <button type="button" class="absolute right-5 top-1/2 -translate-y-1/2 p-2 rounded-2xl bg-white/80 hover:bg-white border border-cafe-200/90 shadow-xs transition active:scale-95" aria-label="Review order" data-action="cart">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shopping-bag" aria-hidden="true" class="lucide lucide-shopping-bag w-4 h-4 text-cafe-950"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg>
+            <span id="cart-count" class="cart-count" aria-hidden="true" hidden></span></button>
+        </header>
+
+        <!-- TOP FADED SEMI-CIRCULAR RAINBOW ARCH TOUCHING THE GLASSY HORIZON LINE -->
+        <section class="relative z-20 shrink-0 pt-2.5">
+            <div class="rainbow-arch-wrapper rainbow-faded-mask cursor-grab active:cursor-grabbing" id="rainbow-arch-area">
+                <!-- Precision SVG Annular Rainbow Semi-Circle & Polar ClipPath -->
+                <svg id="rainbow-svg" class="w-full h-full block overflow-visible" viewBox="0 0 390 156" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                        <symbol id="menu-item-plus" viewBox="0 0 24 24">
+                            <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                        </symbol>
+
+                        <!-- Hamburger burger · https://www.svgrepo.com/svg/208925/hamburger-burger/
+                             SVG Repo License · https://www.svgrepo.com/page/licensing/#SVG%20Repo -->
+                        <symbol id="category-icon-burgers" viewBox="0 0 512 512" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round">
+                            <path d="M492.1,213.064c-0.72-78.9-106.336-142.944-236.052-142.944C125.892,70.12,20,134.612,20,213.88c0,2.208,1.788,4,4,4 h464.1c0.028,0.004,0.06,0,0.08,0c2.212,0,4-1.792,4.004-3.996C492.184,213.6,492.156,213.328,492.1,213.064z M28.1,209.88 c3.704-71.828,106.58-131.76,227.948-131.76S480.296,138.052,484,209.88H28.1z"></path>
+                            <path d="M480,369.88c-2.212,0-4,1.792-4,4v33.976c0,14.836-12.04,26.024-28,26.024H64.084C48.076,433.88,36,422.692,36,407.856 V373.88c0-2.208-1.788-4-4-4s-4,1.792-4,4v33.976c0,19.396,15.512,34.024,36.084,34.024H448c20.524,0,36-14.628,36-34.024V373.88 C484,371.672,482.212,369.88,480,369.88z"></path>
+                            <path d="M216.732,338.708c-0.772-2.072-3.092-3.128-5.144-2.352l-62.22,23.176l-21.564-22.212 c-1.54-1.584-4.072-1.624-5.656-0.084c-1.584,1.54-1.624,4.072-0.084,5.656l23.384,24.088c0.772,0.792,1.808,1.216,2.872,1.216 c0.468,0,0.94-0.084,1.392-0.256l64.664-24.088C216.448,343.08,217.5,340.78,216.732,338.708z"></path>
+                            <path d="M430.152,338.704c-0.772-2.072-3.088-3.128-5.144-2.352L334.4,370.104l-31.824-32.788 c-1.544-1.584-4.072-1.62-5.656-0.084c-1.584,1.54-1.624,4.072-0.084,5.656l33.644,34.664c0.772,0.792,1.808,1.216,2.872,1.216 c0.468,0,0.94-0.08,1.388-0.256l93.056-34.664C429.868,343.076,430.92,340.776,430.152,338.704z"></path>
+                            <path d="M23.96,334.004c-2.184,0-3.96-1.792-3.96-4.292c0-2.204,1.756-4,3.92-4c2.212,0,4-1.792,4-4s-1.788-4-4-4 c-6.572,0-11.92,5.38-11.92,12.292c0,6.616,5.368,12,11.96,12c2.212,0,4-1.792,4-4S26.172,334.004,23.96,334.004z"></path>
+                            <path d="M486.668,317.88c-2.212,0-4,1.792-4,4s1.788,4,4,4c2.092,0,5.332,3.608,5.332,6.228c0,0.704,0,1.772-3.9,1.772 c-2.212,0-4,1.792-4,4s1.788,4,4,4c11.04,0,11.9-7.48,11.9-10.064C500,325.044,493.148,317.88,486.668,317.88z"></path>
+                            <path d="M495.996,244.164c-9.388,0-14.612,4.66-19.216,8.772c-4.308,3.844-8.02,7.16-15.224,7.16 c-7.012,0-10.304-3.044-14.472-6.9c-4.576-4.232-9.76-9.028-19.908-9.028c-10.144,0-15.32,4.8-19.888,9.032 c-4.156,3.856-7.44,6.9-14.444,6.9c-7,0-10.28-3.044-14.428-6.896c-4.564-4.232-9.732-9.032-19.876-9.032 c-10.148,0-15.316,4.796-19.88,9.032c-4.148,3.852-7.428,6.896-14.432,6.896c-7,0-10.272-3.044-14.416-6.896 c-4.556-4.236-9.724-9.036-19.864-9.036c-10.144,0-15.312,4.796-19.872,9.032c-4.148,3.852-7.42,6.896-14.424,6.896 c-6.988,0-10.264-3.04-14.404-6.892c-4.552-4.236-9.716-9.036-19.852-9.036c-10.148,0-15.316,4.796-19.876,9.032 c-4.148,3.852-7.424,6.896-14.428,6.896c-7,0-10.276-3.044-14.42-6.896c-4.56-4.236-9.728-9.036-19.872-9.036 c-10.148,0-15.316,4.796-19.876,9.032c-4.148,3.852-7.424,6.896-14.428,6.896c-7,0-10.276-3.044-14.42-6.896 c-4.56-4.236-9.724-9.036-19.868-9.036c-10.156,0-15.276,4.804-19.792,9.048c-4.092,3.844-7.324,6.88-14.316,6.88 c-7.172,0-10.808-3.304-15.016-7.132c-4.532-4.128-9.672-8.8-19.084-8.8c-2.212,0-4,1.792-4,4v23.72c0,2.208,1.788,4,4,4 c6.316,0,9.576,2.964,13.7,6.716c4.752,4.316,10.136,9.212,20.4,9.212c10.152,0,15.292-4.804,19.832-9.044 c4.124-3.848,7.376-6.888,14.372-6.888c6.996,0,10.264,3.04,14.396,6.892c4.548,4.236,9.7,9.04,19.848,9.04 s15.312-4.8,19.864-9.036c4.144-3.852,7.412-6.896,14.416-6.896c7,0,10.276,3.044,14.416,6.896 c4.556,4.236,9.72,9.036,19.868,9.036c10.148,0,15.312-4.8,19.872-9.036c4.144-3.852,7.42-6.896,14.424-6.896 c6.988,0,10.264,3.044,14.404,6.896c4.552,4.236,9.712,9.036,19.848,9.036c10.144,0,15.312-4.8,19.872-9.036 c4.148-3.852,7.42-6.896,14.424-6.896c6.996,0,10.272,3.044,14.412,6.896c4.556,4.236,9.72,9.036,19.864,9.036 c10.148,0,15.316-4.8,19.876-9.036c4.148-3.852,7.424-6.896,14.428-6.896c7.004,0,10.276,3.044,14.424,6.896 c4.56,4.236,9.724,9.036,19.864,9.036c10.148,0,15.316-4.8,19.876-9.036c4.148-3.852,7.424-6.896,14.428-6.896 c7.016,0,10.32,3.048,14.504,6.908c4.588,4.228,9.788,9.024,19.932,9.024c10.252,0,15.72-4.88,20.544-9.176 c4.22-3.768,7.552-6.744,13.888-6.744c2.212,0,4-1.792,4-4v-23.72C499.996,245.956,498.208,244.164,495.996,244.164z M492,268.18 L492,268.18c-6.96,1.096-11.308,4.98-15.216,8.468c-4.308,3.844-8.02,7.16-15.224,7.16c-7.02,0-10.324-3.048-14.508-6.908 c-4.588-4.228-9.788-9.024-19.928-9.024c-10.148,0-15.316,4.8-19.876,9.036c-4.148,3.852-7.424,6.896-14.428,6.896 c-6.996,0-10.272-3.044-14.416-6.896c-4.56-4.236-9.724-9.036-19.872-9.036s-15.312,4.8-19.872,9.036 c-4.148,3.852-7.424,6.896-14.432,6.896c-7,0-10.276-3.044-14.416-6.896c-4.556-4.236-9.72-9.036-19.86-9.036 c-10.144,0-15.312,4.8-19.872,9.036c-4.148,3.852-7.42,6.896-14.424,6.896c-6.988,0-10.264-3.044-14.404-6.896 c-4.552-4.236-9.712-9.036-19.848-9.036c-10.148,0-15.312,4.8-19.872,9.036c-4.144,3.852-7.424,6.896-14.424,6.896 s-10.276-3.044-14.416-6.896c-4.556-4.236-9.72-9.036-19.864-9.036c-10.148,0-15.312,4.8-19.864,9.036 c-4.144,3.852-7.412,6.896-14.416,6.896c-6.996,0-10.264-3.04-14.396-6.892c-4.548-4.236-9.7-9.04-19.848-9.04 c-10.152,0-15.292,4.804-19.832,9.044c-4.124,3.848-7.376,6.888-14.372,6.888c-7.172,0-10.808-3.304-15.016-7.132 c-3.844-3.5-8.132-7.396-15.084-8.496v-15.56c3.9,0.972,6.548,3.384,9.704,6.248c4.752,4.316,10.136,9.212,20.4,9.212 c10.156,0,15.276-4.804,19.792-9.048c4.092-3.844,7.324-6.88,14.316-6.88c7,0,10.276,3.044,14.42,6.896 c4.56,4.236,9.724,9.036,19.868,9.036c10.148,0,15.316-4.796,19.876-9.032c4.148-3.852,7.424-6.896,14.428-6.896 c7.004,0,10.276,3.044,14.424,6.896c4.56,4.232,9.724,9.032,19.868,9.032c10.148,0,15.316-4.796,19.876-9.032 c4.148-3.852,7.424-6.896,14.428-6.896c6.992,0,10.264,3.044,14.408,6.896c4.552,4.236,9.716,9.036,19.848,9.036 c10.144,0,15.312-4.8,19.872-9.036c4.148-3.852,7.42-6.896,14.424-6.896c7,0,10.272,3.044,14.416,6.896 c4.556,4.236,9.724,9.036,19.864,9.036c10.148,0,15.316-4.796,19.88-9.032c4.148-3.852,7.428-6.896,14.432-6.896 c7,0,10.28,3.044,14.428,6.896c4.564,4.232,9.732,9.032,19.876,9.032c10.144,0,15.316-4.796,19.884-9.032 c4.156-3.856,7.44-6.9,14.448-6.9c7.012,0,10.304,3.044,14.472,6.9c4.576,4.232,9.76,9.028,19.908,9.028 c10.256,0,15.724-4.88,20.552-9.188c3.232-2.884,5.948-5.304,9.888-6.28V268.18z"></path>
+                            <path d="M263.664,164.316c-2.212,0-4,1.792-4,4c0,1.996-1.62,3.616-3.616,3.616c-1.992,0-3.612-1.62-3.612-3.616 c0-1.996,1.62-3.616,3.612-3.616c2.212,0,4-1.792,4-4c0-2.208-1.788-4-4-4c-6.4,0-11.612,5.212-11.612,11.616 s5.208,11.616,11.612,11.616s11.616-5.212,11.616-11.616C267.664,166.108,265.876,164.316,263.664,164.316z"></path>
+                            <path d="M367.972,131.952c-2.212,0-4,1.792-4,4c0,1.992-1.62,3.616-3.612,3.616c-1.996,0-3.616-1.62-3.616-3.616 c0-1.992,1.62-3.612,3.616-3.612c2.212,0,4-1.792,4-4c0-2.208-1.788-4-4-4c-6.404,0-11.616,5.208-11.616,11.612 s5.208,11.616,11.616,11.616c6.4,0,11.612-5.208,11.612-11.616C371.972,133.744,370.184,131.952,367.972,131.952z"></path>
+                            <path d="M135.772,164.256c-2.212,0-4,1.792-4,4c0,1.996-1.62,3.616-3.616,3.616c-1.996,0-3.616-1.62-3.616-3.616 c0-1.996,1.62-3.616,3.616-3.616c2.212,0,4-1.792,4-4c0-2.208-1.788-4-4-4c-6.404,0-11.616,5.212-11.616,11.616 s5.208,11.616,11.616,11.616s11.616-5.212,11.616-11.616C139.772,166.048,137.984,164.256,135.772,164.256z"></path>
+                            <path d="M199.628,116.076c-2.212,0-4,1.792-4,4c0,1.996-1.62,3.616-3.612,3.616c-1.996,0-3.616-1.624-3.616-3.616 s1.62-3.616,3.616-3.616c2.212,0,4-1.792,4-4c0-2.208-1.788-4-4-4c-6.404,0-11.616,5.208-11.616,11.616 c0,6.404,5.208,11.616,11.616,11.616c6.4,0,11.612-5.212,11.612-11.616C203.628,117.868,201.84,116.076,199.628,116.076z"></path>
+                            <circle cx="244.08" cy="120.08" r="4"></circle>
+                            <circle cx="144" cy="128.34" r="4"></circle>
+                            <circle cx="187.66" cy="172.34" r="4"></circle>
+                            <circle cx="300.32" cy="144.43" r="4"></circle>
+                            <circle cx="308.16" cy="159.98" r="4"></circle>
+                            <circle cx="380.08" cy="188.07" r="4"></circle>
+                            <circle cx="412.12" cy="152.07" r="4"></circle>
+                            <circle cx="80" cy="184.05" r="4"></circle>
+                            <path d="M492,333.88H20c-11.028,0-20,8.972-20,20v4c0,11.028,8.972,20,20,20h472c11.028,0,20-8.972,20-20v-4 C512,342.852,503.028,333.88,492,333.88z M504,357.88c0,6.616-5.384,12-12,12H20c-6.616,0-12-5.384-12-12v-4 c0-6.616,5.384-12,12-12h472c6.616,0,12,5.384,12,12V357.88z"></path>
+                            <path d="M492,281.88H20c-11.028,0-20,8.972-20,20v4c0,11.028,8.972,20,20,20h472c11.028,0,20-8.972,20-20v-4 C512,290.852,503.028,281.88,492,281.88z M504,305.88c0,6.616-5.384,12-12,12H20c-6.616,0-12-5.384-12-12v-4 c0-6.616,5.384-12,12-12h472c6.616,0,12,5.384,12,12V305.88z"></path>
+                            <path d="M466.672,209.88c-2.212,0-4,1.792-4,4s1.788,4,4,4c5.34,0,9.328,6.556,9.328,12.42v3.632c0,7.376-7.78,7.948-10.164,7.948 H46.264c-1.712,0-10.264-0.384-10.264-7.948V230.3c0-6.036,5.484-12.42,10.668-12.42c2.212,0,4-1.792,4-4s-1.788-4-4-4 C36.156,209.88,28,220.86,28,230.3v3.632c0,9.388,7.512,15.948,18.264,15.948h419.572c10.864,0,18.164-6.408,18.164-15.948V230.3 C484,220.44,477.04,209.88,466.672,209.88z"></path>
+                        </symbol>
+                        <!-- Cupcake · https://www.svgrepo.com/svg/44965/cupcake/
+                             SVG Repo License · https://www.svgrepo.com/page/licensing/#SVG%20Repo -->
+                        <symbol id="category-icon-desserts" viewBox="0 0 52.383 52.383" fill="currentColor">
+                            <path d="M30.19,6.676c0.552,0,1-0.447,1-1s-0.448-1-1-1c-0.713,0-1.293-0.58-1.293-1.293c0-0.553-0.448-1-1-1s-1,0.447-1,1 C26.897,5.198,28.374,6.676,30.19,6.676z"></path>
+                            <path d="M50.276,30.482c-0.357-0.208-0.729-0.38-1.109-0.529c0.013-0.196,0.023-0.386,0.023-0.571c0-4.529-2.983-8.399-7.244-9.605 c0.162-0.617,0.244-1.251,0.244-1.895c0-4.036-3.206-7.328-7.204-7.485c0.079-0.463,0.13-0.937,0.13-1.422 C35.116,4.026,31.601,0,27.28,0h-1.14c-4.321,0-7.836,4.026-7.836,8.976c0,0.485,0.05,0.958,0.129,1.42 c-4.016,0.137-7.243,3.438-7.243,7.487c0,0.569,0.063,1.129,0.188,1.675c-4.682,0.855-8.188,4.95-8.188,9.825 c0,0.186,0.01,0.377,0.023,0.573c-0.377,0.148-0.746,0.32-1.101,0.525c-1.062,0.617-1.577,1.911-1.252,3.147l0.117,0.445 c1.058,4.036,2.759,7.849,5.057,11.333c2.093,3.174,5.197,5.547,8.738,6.682c0.625,0.2,1.076,0.294,1.418,0.294h20 c0.349,0,0.791-0.093,1.437-0.301c3.539-1.143,6.636-3.515,8.722-6.679c2.295-3.48,3.996-7.29,5.054-11.322l0.12-0.457 C51.846,32.391,51.333,31.1,50.276,30.482z M26.14,2h1.14c3.218,0,5.836,3.129,5.836,6.976c0,0.662-0.101,1.301-0.288,1.903 l-0.008,0.022c-0.029,0.091-0.065,0.177-0.098,0.266c-0.227,0.622-0.545,1.194-0.936,1.702c-0.006,0.008-0.013,0.017-0.019,0.025 c-0.591,0.761-1.345,1.378-2.199,1.807c-0.016,0.008-0.031,0.015-0.047,0.023c-0.546,0.269-1.132,0.458-1.742,0.562 c-0.056,0.01-0.113,0.018-0.17,0.026c-0.296,0.042-0.595,0.071-0.9,0.071c-0.304,0-0.604-0.028-0.899-0.071 c-0.057-0.008-0.114-0.016-0.171-0.026c-0.609-0.104-1.196-0.293-1.741-0.562c-0.016-0.008-0.032-0.015-0.048-0.023 c-0.57-0.286-1.095-0.655-1.557-1.096l-0.001-0.001c-0.23-0.22-0.444-0.457-0.64-0.71c-0.007-0.01-0.014-0.019-0.022-0.029 c-0.389-0.507-0.707-1.077-0.933-1.698c-0.028-0.077-0.059-0.152-0.085-0.231l-0.022-0.06c-0.187-0.601-0.288-1.239-0.288-1.901 C20.304,5.129,22.922,2,26.14,2z M5.191,29.45c0-0.022,0-0.045,0-0.067c0-4.243,3.322-7.747,7.563-7.977l1.42-0.077l-0.553-1.311 c-0.286-0.677-0.43-1.395-0.43-2.136c0-3.032,2.467-5.5,5.5-5.5c0.063,0,0.175,0.004,0.353,0.023c0,0.001,0.001,0.002,0.002,0.003 c0.161,0.359,0.349,0.704,0.557,1.034c0.012,0.019,0.023,0.039,0.035,0.058c0.212,0.33,0.444,0.644,0.698,0.94 c0.008,0.009,0.016,0.017,0.024,0.027c0.247,0.286,0.514,0.553,0.797,0.803c0.016,0.014,0.031,0.029,0.047,0.043 c0.58,0.505,1.229,0.928,1.931,1.26c0.027,0.013,0.053,0.026,0.08,0.038c0.672,0.309,1.391,0.529,2.143,0.652 c0.08,0.013,0.159,0.026,0.239,0.037c0.365,0.049,0.735,0.082,1.113,0.082c0.378,0,0.748-0.034,1.113-0.082 c0.081-0.011,0.16-0.024,0.24-0.037c0.752-0.123,1.471-0.343,2.142-0.652c0.027-0.013,0.054-0.026,0.082-0.039 c0.702-0.332,1.35-0.755,1.929-1.259c0.018-0.015,0.034-0.032,0.052-0.047c0.281-0.249,0.546-0.514,0.792-0.798 c0.009-0.01,0.019-0.02,0.028-0.031c0.253-0.295,0.484-0.608,0.695-0.936c0.013-0.021,0.026-0.043,0.039-0.064 c0.207-0.329,0.393-0.672,0.554-1.029c0.001-0.001,0.001-0.003,0.002-0.004c0.156-0.018,0.255-0.021,0.313-0.021 c3.033,0,5.5,2.468,5.5,5.5c0,0.767-0.159,1.514-0.472,2.222l-0.524,1.185l1.28,0.207c3.892,0.628,6.716,3.945,6.716,7.887 c0,0.021,0,0.044,0,0.065c-0.021-0.003-0.043-0.002-0.064-0.005c-0.035-0.004-0.07-0.004-0.106-0.008 c-0.3-0.03-0.599-0.042-0.898-0.039c-0.087,0.001-0.174,0.003-0.261,0.007c-0.278,0.012-0.555,0.036-0.829,0.076 c-0.062,0.009-0.124,0.013-0.185,0.023c-0.314,0.052-0.622,0.126-0.927,0.214c-0.109,0.031-0.216,0.07-0.324,0.106 c-0.208,0.07-0.413,0.148-0.615,0.235c-0.113,0.048-0.225,0.094-0.336,0.148c-0.281,0.135-0.555,0.285-0.82,0.453 c-0.017,0.011-0.036,0.018-0.053,0.029c-0.341,0.223-0.808,0.229-1.136,0.013c-0.119-0.078-0.247-0.134-0.369-0.205 c-0.131-0.076-0.261-0.152-0.395-0.22c-0.279-0.143-0.563-0.263-0.852-0.371c-0.097-0.036-0.191-0.077-0.289-0.109 c-0.391-0.129-0.788-0.23-1.19-0.297c-0.002,0-0.005-0.001-0.007-0.001c-1.279-0.213-2.591-0.111-3.833,0.299 c-0.098,0.032-0.192,0.074-0.288,0.11c-0.289,0.108-0.573,0.228-0.851,0.371c-0.138,0.07-0.27,0.148-0.404,0.227 c-0.124,0.073-0.255,0.13-0.376,0.21c-0.336,0.223-0.74,0.223-1.078,0c-0.121-0.08-0.251-0.137-0.374-0.21 c-0.135-0.079-0.269-0.158-0.408-0.228c-0.277-0.142-0.56-0.262-0.848-0.37c-0.097-0.036-0.192-0.078-0.29-0.11 c-1.638-0.542-3.4-0.541-5.037,0.002c-0.095,0.031-0.187,0.072-0.281,0.107c-0.291,0.109-0.577,0.23-0.856,0.373 c-0.138,0.071-0.272,0.149-0.407,0.228c-0.124,0.073-0.255,0.131-0.376,0.211c-0.335,0.222-0.736,0.225-1.071,0.003 c-0.126-0.083-0.261-0.142-0.39-0.217c-0.133-0.077-0.265-0.154-0.401-0.223c-0.288-0.147-0.582-0.27-0.882-0.381 c-0.089-0.032-0.176-0.071-0.266-0.1c-1.662-0.547-3.449-0.547-5.109,0.003c-0.086,0.028-0.168,0.066-0.253,0.097 c-0.303,0.112-0.601,0.237-0.893,0.386c-0.137,0.07-0.269,0.149-0.403,0.227c-0.133,0.078-0.273,0.14-0.403,0.226 c-0.321,0.212-0.705,0.211-1.03-0.004c-0.135-0.089-0.281-0.156-0.42-0.237c-0.113-0.065-0.223-0.131-0.339-0.191 c-0.292-0.15-0.591-0.278-0.896-0.39c-0.09-0.033-0.177-0.074-0.269-0.105c-0.406-0.134-0.819-0.242-1.239-0.312 c-0.002,0-0.004,0-0.005,0c-0.408-0.067-0.819-0.096-1.232-0.102c-0.037,0-0.074-0.009-0.111-0.009 c-0.188,0-0.377,0.022-0.566,0.035c-0.126,0.009-0.252,0.009-0.377,0.024C5.242,29.448,5.216,29.447,5.191,29.45z M49.588,33.116 l-0.12,0.457c-1.002,3.821-2.614,7.431-4.789,10.729c-1.837,2.786-4.56,4.873-7.667,5.877c-0.621,0.2-0.814,0.204-0.822,0.204h-20 c-0.008,0-0.2-0.003-0.808-0.198c-3.109-0.996-5.836-3.084-7.679-5.879c-2.178-3.301-3.79-6.914-4.792-10.739l-0.117-0.445 c-0.095-0.363,0.04-0.745,0.322-0.909c0.474-0.275,0.979-0.475,1.498-0.613c0.15-0.04,0.302-0.066,0.453-0.094 c0.126-0.024,0.252-0.051,0.379-0.067c0.136-0.017,0.273-0.022,0.41-0.03C5.998,31.4,6.139,31.39,6.28,31.392 c0.135,0.001,0.269,0.013,0.404,0.023c0.138,0.01,0.276,0.021,0.413,0.04c0.142,0.021,0.283,0.05,0.423,0.08 c0.124,0.027,0.248,0.054,0.371,0.088c0.147,0.041,0.292,0.09,0.435,0.142c0.113,0.041,0.225,0.083,0.335,0.131 c0.142,0.061,0.281,0.128,0.418,0.2c0.112,0.058,0.221,0.12,0.33,0.186c0.404,0.244,0.788,0.527,1.131,0.865l0.702,0.691 l0.702-0.69c0.294-0.29,0.612-0.543,0.946-0.761c0.025-0.016,0.052-0.027,0.078-0.043c0.293-0.185,0.599-0.342,0.913-0.473 c0.07-0.029,0.141-0.054,0.212-0.081c0.306-0.114,0.617-0.208,0.935-0.272c0.037-0.008,0.073-0.018,0.11-0.024 c0.744-0.137,1.508-0.137,2.253-0.001c0.042,0.008,0.082,0.019,0.124,0.027c0.314,0.064,0.623,0.157,0.926,0.27 c0.07,0.026,0.14,0.05,0.208,0.078c0.332,0.138,0.655,0.3,0.962,0.498c0.008,0.005,0.018,0.009,0.026,0.014 c0.338,0.22,0.658,0.475,0.955,0.768l0.705,0.694l0.702-0.698c0.293-0.292,0.609-0.547,0.942-0.766 c0.009-0.006,0.019-0.01,0.028-0.016c0.301-0.196,0.619-0.357,0.944-0.494c0.072-0.031,0.145-0.055,0.217-0.083 c0.293-0.11,0.592-0.201,0.896-0.264c0.047-0.01,0.093-0.022,0.14-0.031c0.729-0.134,1.477-0.134,2.206,0 c0.045,0.008,0.09,0.02,0.135,0.03c0.308,0.064,0.61,0.155,0.907,0.267c0.068,0.026,0.137,0.049,0.204,0.077 c0.697,0.293,1.353,0.714,1.92,1.279l0.706,0.702l0.706-0.702c0.566-0.564,1.221-0.985,1.918-1.277 c0.069-0.029,0.14-0.053,0.209-0.08c0.294-0.111,0.594-0.201,0.898-0.264c0.047-0.01,0.094-0.022,0.142-0.031 c0.727-0.133,1.473-0.133,2.2,0c0.049,0.009,0.097,0.021,0.146,0.032c0.306,0.064,0.607,0.154,0.903,0.266 c0.066,0.025,0.133,0.047,0.198,0.074c0.699,0.293,1.357,0.715,1.925,1.281l0.704,0.7l0.706-0.698 c0.35-0.347,0.741-0.638,1.155-0.885c0.099-0.06,0.201-0.114,0.302-0.167c0.145-0.076,0.291-0.148,0.441-0.212 c0.096-0.041,0.193-0.075,0.291-0.111c0.156-0.057,0.314-0.112,0.474-0.156c0.104-0.028,0.209-0.05,0.313-0.072 c0.157-0.035,0.314-0.068,0.473-0.09c0.115-0.016,0.231-0.022,0.346-0.032c0.153-0.013,0.306-0.026,0.461-0.027 c0.118-0.001,0.236,0.009,0.354,0.015c0.155,0.008,0.311,0.013,0.466,0.033c0.106,0.013,0.209,0.038,0.314,0.057 c0.168,0.03,0.336,0.058,0.502,0.103c0.514,0.137,1.014,0.337,1.482,0.61C49.549,32.374,49.683,32.755,49.588,33.116z"></path>
+                        </symbol>
+
+                        <!-- Soft vertical fade gradient so the semi-circle dissolves into the glassy horizon line -->
+                        <linearGradient id="rainbowFadedCreamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"></stop>
+                            <stop offset="55%" stop-color="#F7F7F7" stop-opacity="0.88"></stop>
+                            <stop offset="85%" stop-color="#E9E9E9" stop-opacity="0.45"></stop>
+                            <stop offset="100%" stop-color="#E9E9E9" stop-opacity="0.46"></stop>
+                        </linearGradient>
+
+                        <linearGradient id="rainbowFadedStrokeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#A6A6A6" stop-opacity="0.55"></stop>
+                            <stop offset="70%" stop-color="#929292" stop-opacity="0.25"></stop>
+                            <stop offset="100%" stop-color="#929292" stop-opacity="0.32"></stop>
+                        </linearGradient>
+
+                        <!-- The band exits through the screen edges before reaching the food grid. -->
+                        <path id="rainbowAnnularBand" d="M 0,89.921641 A 220.000000,160.000000 0 0,1 390,89.921641 L 390,137.959374 A 220.000000,134.000000 0 0,0 0,137.959374 Z"></path>
+
+                        <!-- Exact Annular ClipPath matching the semi-circle tunnel (normalized to 390x156) -->
+                        <clipPath id="rainbowTunnelClip" clipPathUnits="objectBoundingBox">
+                            <path d="M 0,0.576421 A 0.564103,1.025641 0 0,1 1,0.576421 L 1,0.884355 A 0.564103,0.858974 0 0,0 0,0.884355 Z"></path>
+                        </clipPath>
+                    </defs>
+
+                    <!-- Faded Semi-Circular Rainbow Arch -->
+                    <use href="#rainbowAnnularBand" fill="url(#rainbowFadedCreamGrad)" stroke="url(#rainbowFadedStrokeGrad)" stroke-width="1.2"></use>
+
+                    <!-- Dashed guide follows the center of the band. -->
+                    <path d="M 0,113.940507 A 220,147 0 0,1 390,113.940507" fill="none" stroke="#929292" stroke-width="1" stroke-dasharray="2.5 5" opacity="0.28"></path>
+                </svg>
+
+                <!-- Clipped Polar Track Container: Pills slide endlessly along the faded semi-circle -->
+                <div id="category-polar-stage" class="absolute inset-0 overflow-hidden" style="clip-path: url(#rainbowTunnelClip); -webkit-clip-path: url(#rainbowTunnelClip);">
+                    <div id="category-track" role="group" aria-label="Menu categories" class="relative w-full h-full">
+                        <button type="button" data-cat="all" data-slot="0" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-3.5 h-3.5 text-terracotta-500"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
+                            <span>All</span>
+                        </button>
+                        <button type="button" data-cat="coffee" data-slot="1" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="coffee" aria-hidden="true" class="lucide lucide-coffee w-3.5 h-3.5 text-cafe-600"><path d="M10 2v2"></path><path d="M14 2v2"></path><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"></path><path d="M6 2v2"></path></svg>
+                            <span>Coffee</span>
+                        </button>
+                        <button type="button" data-cat="other-drinks" data-slot="2" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-2 13H7L5 8Zm4 0 2-5 5-1M8 13h8"/></svg>
+                            <span>More Drinks</span>
+                        </button>
+                        <button type="button" data-cat="snacks" data-slot="3" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="flame" aria-hidden="true" class="lucide lucide-flame w-3.5 h-3.5 text-cafe-600"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"></path></svg>
+                            <span>Snacks</span>
+                        </button>
+                        <button type="button" data-cat="burgers-sandwiches" data-slot="4" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg class="category-food-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#category-icon-burgers"></use></svg>
+                            <span>Burgers &amp; Sandwiches</span>
+                        </button>
+                        <button type="button" data-cat="pizza-pasta" data-slot="5" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="pizza" aria-hidden="true" class="lucide lucide-pizza w-3.5 h-3.5 text-cafe-600"><path d="m12 14-1 1"></path><path d="m13.75 18.25-1.25 1.42"></path><path d="M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12"></path><path d="M18.8 9.3a1 1 0 0 0 2.1 7.7"></path><path d="M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z"></path></svg>
+                            <span>Pizza &amp; Pasta</span>
+                        </button>
+                        <button type="button" data-cat="bowls-salads" data-slot="6" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18a9 9 0 0 1-18 0Zm6 9h6M8 8c0-2 2-2 2-4m3 4c0-2 2-2 2-4"/></svg>
+                            <span>Bowls &amp; Salads</span>
+                        </button>
+                        <button type="button" data-cat="desserts" data-slot="7" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg class="category-food-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#category-icon-desserts"></use></svg>
+                            <span>Desserts</span>
+                        </button>
+                        <button type="button" data-cat="all" data-slot="8" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-3.5 h-3.5 text-terracotta-500"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
+                            <span>All</span>
+                        </button>
+                        <button type="button" data-cat="coffee" data-slot="9" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="coffee" aria-hidden="true" class="lucide lucide-coffee w-3.5 h-3.5 text-cafe-600"><path d="M10 2v2"></path><path d="M14 2v2"></path><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"></path><path d="M6 2v2"></path></svg>
+                            <span>Coffee</span>
+                        </button>
+                        <button type="button" data-cat="other-drinks" data-slot="10" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-2 13H7L5 8Zm4 0 2-5 5-1M8 13h8"/></svg>
+                            <span>More Drinks</span>
+                        </button>
+                        <button type="button" data-cat="snacks" data-slot="11" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="flame" aria-hidden="true" class="lucide lucide-flame w-3.5 h-3.5 text-cafe-600"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"></path></svg>
+                            <span>Snacks</span>
+                        </button>
+                        <button type="button" data-cat="burgers-sandwiches" data-slot="12" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg class="category-food-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#category-icon-burgers"></use></svg>
+                            <span>Burgers &amp; Sandwiches</span>
+                        </button>
+                        <button type="button" data-cat="pizza-pasta" data-slot="13" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="pizza" aria-hidden="true" class="lucide lucide-pizza w-3.5 h-3.5 text-cafe-600"><path d="m12 14-1 1"></path><path d="m13.75 18.25-1.25 1.42"></path><path d="M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12"></path><path d="M18.8 9.3a1 1 0 0 0 2.1 7.7"></path><path d="M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z"></path></svg>
+                            <span>Pizza &amp; Pasta</span>
+                        </button>
+                        <button type="button" data-cat="bowls-salads" data-slot="14" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18a9 9 0 0 1-18 0Zm6 9h6M8 8c0-2 2-2 2-4m3 4c0-2 2-2 2-4"/></svg>
+                            <span>Bowls &amp; Salads</span>
+                        </button>
+                        <button type="button" data-cat="desserts" data-slot="15" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg class="category-food-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#category-icon-desserts"></use></svg>
+                            <span>Desserts</span>
+                        </button>
+                </div>
+                </div>
+            </div>
+
+            <!-- Frosted transition between the category arc and food grid. -->
+            <div aria-hidden="true" class="glassy-horizon-line relative z-30 h-[6px] w-full -mt-[2px]"></div>
+        </section>
+        <!-- Menu and photo source: https://www.swiggy.com/city/hyderabad/hyve-speciality-coffee-alwal-rest1161769 -->
+        <main id="menu-scroll-container" class="relative z-10 flex-1 overflow-y-auto no-scrollbar px-4 pt-1 pb-24">
+            <p id="empty-category" class="py-5 text-center text-xs text-neutral-600" hidden>No items in this category.</p>
+            <div id="food-grid" class="grid grid-cols-2 gap-3.5">
+                <article data-menu-item="8028d31a-c2cf-52a5-b158-f3176a015153" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/spanish-latte.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Spanish Latte</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Hot Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹250</p>
+                        <button type="button" aria-label="Add Spanish Latte to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="6eef304e-98ae-5dc8-bc6f-8797f2980793" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/cafe-latte.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Cafe Latte</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Hot Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹200</p>
+                        <button type="button" aria-label="Add Cafe Latte to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="d4fb7295-3970-501f-80ad-0597b6af9b7f" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/cappuccino.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Cappuccino</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Hot Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹210</p>
+                        <button type="button" aria-label="Add Cappuccino to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="674ff69c-4f5d-587d-a2e6-f77c2d51b259" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/cortado.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Cortado</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Hot Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹190</p>
+                        <button type="button" aria-label="Add Cortado to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="ab4759a9-fb91-5200-9ae9-90eb2de801d3" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/espresso.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Espresso</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Hot Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹120</p>
+                        <button type="button" aria-label="Add Espresso to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="2c906327-07a6-55e9-980b-215ff7cb049e" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/flat-white.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Flat White</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Hot Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹230</p>
+                        <button type="button" aria-label="Add Flat White to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="953cdb21-e0ee-5763-84f2-dee584b89192" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/honey-cinnamon-latte.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Honey Cinnamon Latte</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Hot Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹260</p>
+                        <button type="button" aria-label="Add Honey Cinnamon Latte to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="c2f67cca-cc0f-586c-9c1b-40637084dd1e" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/mocha.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Mocha</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Hot Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹250</p>
+                        <button type="button" aria-label="Add Mocha to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="c45ed97f-3456-5cd2-bcd3-964db7460566" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/long-black.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Long Black</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Hot Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹150</p>
+                        <button type="button" aria-label="Add Long Black to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="b5c22d59-9bf5-5ea3-878c-90d20b0c162a" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/iced-latte.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Iced Latte</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Iced Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹230</p>
+                        <button type="button" aria-label="Add Iced Latte to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="d48135b1-efb2-5931-bc85-047302d16df1" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/vietnamese-latte.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Vietnamese Latte</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Iced Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹240</p>
+                        <button type="button" aria-label="Add Vietnamese Latte to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="f54fdd34-8c6e-54f8-9bbf-056ec6e7b41d" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/iced-mocha.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Iced Mocha</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Iced Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹260</p>
+                        <button type="button" aria-label="Add Iced Mocha to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="8f815480-33ce-5b0f-8386-eb76fe9ff19a" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/iced-long-black.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Iced Long Black</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Iced Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹180</p>
+                        <button type="button" aria-label="Add Iced Long Black to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="f3a18b4c-a5c9-59cb-8774-8c2259944a3e" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/iced-long-black.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Espresso Tonic</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Iced Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹290</p>
+                        <button type="button" aria-label="Add Espresso Tonic to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="8a6f1c2a-883b-58d5-a3b4-e94e5382f853" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/valencia-orange.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Valencia Orange</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Iced Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹280</p>
+                        <button type="button" aria-label="Add Valencia Orange to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="8d8eac04-6ec1-5b81-972e-7ae97ac202c4" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/cranberry-cooler.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Cranberry Cooler</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Iced Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹280</p>
+                        <button type="button" aria-label="Add Cranberry Cooler to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="3d826093-daa5-5f40-8d4f-302ce1c02095" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/apple-cinnamon.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Apple Cinnamon</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Cold Brew</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹280</p>
+                        <button type="button" aria-label="Add Apple Cinnamon to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="40a15a6b-71e5-524d-9595-5eee2c374731" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/classic-cold-brew.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Classic Cold Brew</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Cold Brew</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹250</p>
+                        <button type="button" aria-label="Add Classic Cold Brew to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="277e93f7-f008-5050-bed5-3d4f60892521" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/orange-fermented.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Orange Fermented</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Cold Brew</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹299</p>
+                        <button type="button" aria-label="Add Orange Fermented to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="805959c4-68d3-5047-8e1a-257147e188fb" data-category="other-drinks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/coco-matcha.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Coco Matcha</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Matcha</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹350</p>
+                        <button type="button" aria-label="Add Coco Matcha to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="4090db82-f1c7-537f-9c43-be61adbb46aa" data-category="other-drinks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/matcha-latte.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Matcha Latte</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Matcha</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹290</p>
+                        <button type="button" aria-label="Add Matcha Latte to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="743d065d-c867-598f-8277-f21a647354ed" data-category="other-drinks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/matcha-creme.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Matcha Creme</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Matcha</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹320</p>
+                        <button type="button" aria-label="Add Matcha Creme to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="731ab8a7-44e2-5416-b92e-47c37035dc44" data-category="other-drinks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/matcha-hot.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Matcha Hot</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Matcha</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹280</p>
+                        <button type="button" aria-label="Add Matcha Hot to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="2f2d30c7-caf3-5b1e-aedf-4b640c275cda" data-category="other-drinks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/nutella-creme.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Nutella Creme</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Creams</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹300</p>
+                        <button type="button" aria-label="Add Nutella Creme to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="5d6f5457-8df9-5553-ad09-b2234599e45f" data-category="other-drinks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/brownie-creme.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Brownie Creme</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Creams</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹280</p>
+                        <button type="button" aria-label="Add Brownie Creme to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="e927b829-6375-5c10-a0e9-7a319aeebcd2" data-category="other-drinks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/classic-cold-coffee.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Classic Cold Coffee</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Creams</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹250</p>
+                        <button type="button" aria-label="Add Classic Cold Coffee to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="eb72e04a-3d41-5bb5-b591-48593d0f1dde" data-category="other-drinks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/mango-creme.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Mango Creme</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Creams</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹300</p>
+                        <button type="button" aria-label="Add Mango Creme to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="464988c7-78f3-5bee-90d4-c6428996bdc9" data-category="other-drinks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/blueberry-shake.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Blueberry Shake</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Shakes</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹220</p>
+                        <button type="button" aria-label="Add Blueberry Shake to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="f088394b-2b5b-5152-b611-6f5180514f53" data-category="other-drinks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/nutella-shake.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Nutella Shake</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Shakes</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹200</p>
+                        <button type="button" aria-label="Add Nutella Shake to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="5c52a3d6-6ba5-562e-865d-9ec606f94589" data-category="other-drinks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/biscoff-shake.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Biscoff Shake</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Shakes</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹200</p>
+                        <button type="button" aria-label="Add Biscoff Shake to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="c3052b11-ca60-515e-bf34-8c577fa93544" data-category="other-drinks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/mango-shake.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Mango Shake</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Shakes</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹230</p>
+                        <button type="button" aria-label="Add Mango Shake to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="7d3f6066-957c-51c9-b1df-c1f1a9d14c71" data-category="other-drinks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/hot-chocolate.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Hot Chocolate</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Non-Coffee</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹300</p>
+                        <button type="button" aria-label="Add Hot Chocolate to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="da69f0a8-ab5d-505d-bffe-14f5c19486ba" data-category="snacks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/chicken-loaded-fries.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Chicken Loaded Fries</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Quick Bites</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹199</p>
+                        <button type="button" aria-label="Add Chicken Loaded Fries to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="fa14302f-c0c2-5257-b60f-2026044bee8f" data-category="snacks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/fried-panner-momos.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Fried Panner Momos</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Quick Bites</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹200</p>
+                        <button type="button" aria-label="Add Fried Panner Momos to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="8bb9dc9c-3782-52e7-8126-0322935b6414" data-category="snacks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/fried-chicken-momos.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Fried Chicken Momos</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Quick Bites</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹220</p>
+                        <button type="button" aria-label="Add Fried Chicken Momos to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="07094b17-b07a-5234-ac3e-71a5c2796700" data-category="snacks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/fried-veg-momos.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Fried Veg Momos</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Quick Bites</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹180</p>
+                        <button type="button" aria-label="Add Fried Veg Momos to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="259f63a4-00fe-508c-b00d-be8d69eaa550" data-category="snacks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/steamed-chicken-momos.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Steamed Chicken Momos</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Quick Bites</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹200</p>
+                        <button type="button" aria-label="Add Steamed Chicken Momos to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="b52f3d70-e3eb-550c-b900-f76416ac4b8f" data-category="snacks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/steamed-veg-momos.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Steamed Veg Momos</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Quick Bites</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹150</p>
+                        <button type="button" aria-label="Add Steamed Veg Momos to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="3f6b9948-fef4-5d03-801e-1cf342f22d3f" data-category="snacks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/peri-peri-fries.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Peri Peri Fries</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Quick Bites</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹170</p>
+                        <button type="button" aria-label="Add Peri Peri Fries to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="732ea043-a020-54fa-9580-25a4a255c484" data-category="snacks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/french-fries.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">French Fries</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Quick Bites</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹150</p>
+                        <button type="button" aria-label="Add French Fries to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="31e5350a-6e04-5e94-b9cf-6d1aafb76895" data-category="snacks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/steamed-panner-momos.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Steamed Panner Momos</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Quick Bites</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹180</p>
+                        <button type="button" aria-label="Add Steamed Panner Momos to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="4623ebd8-d66f-5774-af8e-d66e1e16f7f1" data-category="snacks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/honey-chilli-potato.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Honey Chilli Potato</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Starters</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹179</p>
+                        <button type="button" aria-label="Add Honey Chilli Potato to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="a0a2ce83-eb82-540f-ae55-79f927627fdb" data-category="snacks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/cajun-bbq-baked-wings.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Cajun Bbq Baked Wings</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Starters</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹269</p>
+                        <button type="button" aria-label="Add Cajun Bbq Baked Wings to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="985dbe1d-92e4-50ae-aab1-5303effdbaf4" data-category="snacks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/honey-lime-siracha-chicken-poppers.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Honey Lime Siracha Chicken Poppers</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Starters</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹269</p>
+                        <button type="button" aria-label="Add Honey Lime Siracha Chicken Poppers to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="3171340b-34f3-5749-833b-b16f5e2480b3" data-category="snacks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/stuffed-mushroom.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Stuffed Mushroom</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Starters</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹199</p>
+                        <button type="button" aria-label="Add Stuffed Mushroom to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="e3942885-3453-5d60-b22f-3e5aef674109" data-category="snacks" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/tandoori-wings.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Tandoori Wings</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Starters</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹329</p>
+                        <button type="button" aria-label="Add Tandoori Wings to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="19dfea26-9a52-54d6-a211-af5118a149d1" data-category="burgers-sandwiches" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/veg-burger.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Veg Burger</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Burgers</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹250</p>
+                        <button type="button" aria-label="Add Veg Burger to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="39e87450-fab9-5f34-bca4-31dc7b3f6109" data-category="burgers-sandwiches" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/crunchy-chicken-burger.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Crunchy Chicken Burger</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Burgers</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹300</p>
+                        <button type="button" aria-label="Add Crunchy Chicken Burger to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="1483cf1e-5481-5d8d-a4cf-6586e95bff16" data-category="burgers-sandwiches" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/fried-chicken-burger.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Fried Chicken Burger</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Burgers</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹290</p>
+                        <button type="button" aria-label="Add Fried Chicken Burger to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="441be1da-643e-5c9e-83af-be7290750590" data-category="burgers-sandwiches" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/hyve-signature-sauce-burger.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Hyve Signature Sauce Burger</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Burgers</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹350</p>
+                        <button type="button" aria-label="Add Hyve Signature Sauce Burger to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="5b637ab8-f856-5806-bcd3-3e0ea5fa0c25" data-category="pizza-pasta" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/chicken-loaded.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Chicken Loaded</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Pizzas</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹380</p>
+                        <button type="button" aria-label="Add Chicken Loaded to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="d8bdfcbd-e329-5040-b22f-686b8986252c" data-category="pizza-pasta" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/tropical-veggie.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Tropical Veggie</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Pizzas</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹300</p>
+                        <button type="button" aria-label="Add Tropical Veggie to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="fc8fb1f6-fb6a-5179-8ec3-9c85edff4d35" data-category="pizza-pasta" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/margherita.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Margherita</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Pizzas</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹280</p>
+                        <button type="button" aria-label="Add Margherita to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="425fe3cb-9419-58aa-864a-f916ecb9b1c7" data-category="pizza-pasta" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/paneer-loaded.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Paneer Loaded</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Pizzas</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹320</p>
+                        <button type="button" aria-label="Add Paneer Loaded to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="4bbda884-d93a-5bc7-ac11-b9146e129d11" data-category="pizza-pasta" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/aglio-e-olio.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Aglio E Olio</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Pasta</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹299</p>
+                        <button type="button" aria-label="Add Aglio E Olio to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="3a2169fb-53a1-5953-bb88-f72f08775d54" data-category="pizza-pasta" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/alferdo-penne.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Alferdo Penne</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Pasta</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹259</p>
+                        <button type="button" aria-label="Add Alferdo Penne to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="135593b3-6118-5cc3-96c7-b78327781a42" data-category="pizza-pasta" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/arrabbita.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Arrabbita</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Pasta</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹269</p>
+                        <button type="button" aria-label="Add Arrabbita to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="4ce309fc-0935-50e5-a0b9-0cb8f5ae2963" data-category="pizza-pasta" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/fetucine-creamy-pasta.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Fetucine Creamy Pasta</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Pasta</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹289</p>
+                        <button type="button" aria-label="Add Fetucine Creamy Pasta to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="b54aa479-51c8-5e78-b2ef-9ad4a46c2761" data-category="burgers-sandwiches" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/chunky-chicken-sandwich.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Chunky Chicken Sandwich</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Sandwiches</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹280</p>
+                        <button type="button" aria-label="Add Chunky Chicken Sandwich to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="bf7e6360-5896-5f8d-9f71-308840c52567" data-category="burgers-sandwiches" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/veg-sandwich-hot.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Veg Sandwich (hot)</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Sandwiches</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹199</p>
+                        <button type="button" aria-label="Add Veg Sandwich (hot) to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="65e9d465-00bc-54d2-8ec7-221690ddc0c8" data-category="burgers-sandwiches" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/paneer-sandwich.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Paneer Sandwich</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Sandwiches</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹210</p>
+                        <button type="button" aria-label="Add Paneer Sandwich to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="2b92d457-d580-5114-bf3d-883fed550533" data-category="burgers-sandwiches" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/brioche-chicken-sandwich.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Brioche Chicken Sandwich</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Sandwiches</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹350</p>
+                        <button type="button" aria-label="Add Brioche Chicken Sandwich to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="083aa551-fbbe-5a3c-849e-e4cc5d47bfb3" data-category="burgers-sandwiches" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/brioche-egg-sandwich.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Brioche Egg Sandwich</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Sandwiches</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹250</p>
+                        <button type="button" aria-label="Add Brioche Egg Sandwich to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="923035cb-0923-5800-81d0-90728d612ab4" data-category="burgers-sandwiches" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/veg-sandwich-cold.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Veg Sandwich (cold)</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Sandwiches</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹189</p>
+                        <button type="button" aria-label="Add Veg Sandwich (cold) to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="0e94d45c-cdee-5437-9e7b-10442b2356c9" data-category="burgers-sandwiches" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/avocado-toast.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Avocado Toast</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Open Toast</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹350</p>
+                        <button type="button" aria-label="Add Avocado Toast to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="636c9e88-9c8e-521c-af65-6636a0186318" data-category="burgers-sandwiches" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/grilled-chicken-toast.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Grilled Chicken Toast</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Open Toast</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹300</p>
+                        <button type="button" aria-label="Add Grilled Chicken Toast to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="02391224-1dfc-5b63-96e9-9aa2b2e3d222" data-category="burgers-sandwiches" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/hummus-toast.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Hummus Toast</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Open Toast</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹229</p>
+                        <button type="button" aria-label="Add Hummus Toast to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="bf4fca60-b9d6-57dc-9fd3-f66b8ced633e" data-category="bowls-salads" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/chicken-rice-bowl.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Chicken Rice Bowl</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Rice Bowls</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹380</p>
+                        <button type="button" aria-label="Add Chicken Rice Bowl to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="9cf754b0-e612-544c-b523-82753c470667" data-category="bowls-salads" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/paneer-rice-bowl.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Paneer Rice Bowl</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Rice Bowls</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹300</p>
+                        <button type="button" aria-label="Add Paneer Rice Bowl to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="d6298973-a002-53de-a9d0-6eb390233f14" data-category="bowls-salads" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/basa-with-mashed-potato.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Basa With Mashed Potato</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Rice Bowls</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹400</p>
+                        <button type="button" aria-label="Add Basa With Mashed Potato to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="11a762a2-3596-59c4-959b-f21a3ee4b9eb" data-category="bowls-salads" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/cesar-salad-chicken.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Cesar Salad (chicken)</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Non-veg · Salads</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹249</p>
+                        <button type="button" aria-label="Add Cesar Salad (chicken) to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="d9f065a1-252d-560b-8654-17ceae0d105a" data-category="bowls-salads" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/cesar-salad-veg.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Cesar Salad (veg)</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Salads</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹199</p>
+                        <button type="button" aria-label="Add Cesar Salad (veg) to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="13d67b78-c979-5485-9d29-03afd414b4d5" data-category="bowls-salads" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/avocado-salad.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Avocado Salad</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Salads</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹350</p>
+                        <button type="button" aria-label="Add Avocado Salad to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="f074909b-3aa7-59f4-9c99-ad1f02cfe384" data-category="bowls-salads" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/healthy-mediterrian.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Healthy Mediterrian</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Salads</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹230</p>
+                        <button type="button" aria-label="Add Healthy Mediterrian to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="a2912b2b-141c-554e-a34e-7ecb7fbe6dce" data-category="desserts" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/chocolate-french-toast.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Chocolate French Toast</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Desserts</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹299</p>
+                        <button type="button" aria-label="Add Chocolate French Toast to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="d4629734-e5b6-5648-892b-90173b4a2d5e" data-category="desserts" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/original-french-toast.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Original French Toast</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Desserts</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹250</p>
+                        <button type="button" aria-label="Add Original French Toast to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="aac751ba-d6e8-565a-af73-29ed1158529a" data-category="desserts" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/tiramisu-toast.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Tiramisu Toast</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Desserts</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹350</p>
+                        <button type="button" aria-label="Add Tiramisu Toast to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="d04f2d45-d204-54be-b56a-8e7ba5a54445" data-category="desserts" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/classic-pan-cake.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Classic Pan Cake</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Desserts</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹189</p>
+                        <button type="button" aria-label="Add Classic Pan Cake to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+                <article data-menu-item="ea4ccc50-2fb4-5a53-9d77-f2b8bcfcfe8e" data-category="desserts" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
+                    <div class="w-full aspect-square mb-2.5 rounded-[18px] bg-neutral-50 overflow-hidden">
+                        <img src="../menu-photos/chocolate-pan-cake.jpg" alt="" width="300" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-xs text-cafe-950 leading-snug w-full px-1">Chocolate Pan Cake</h3>
+                    <p class="text-[10px] text-neutral-600 mt-1 mb-2.5">Veg · Desserts</p>
+                    <div class="w-full mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                        <p class="font-display font-bold text-sm text-cafe-900">₹229</p>
+                        <button type="button" aria-label="Add Chocolate Pan Cake to order" class="menu-item-order inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-black text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" data-add-item disabled>
+                            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#menu-item-plus"></use></svg>
+                        </button>
+                    </div>
+                </article>
+            </div>
+        </main>
+
+        <!-- Bottom Android-Style Navigation Bar (Matches □, ○, ◁ in user's wireframe) -->
+        <footer class="h-[44px] bg-cafe-100/95 backdrop-blur-md border-t border-cafe-200/80 px-12 flex items-center justify-between shrink-0 z-30">
+            <!-- Square Overview Icon -->
+            <button type="button" class="p-2 rounded-xl hover:bg-cafe-200/70 transition" aria-label="Orders &amp; bill" data-action="orders">
+                <span class="block w-3.5 h-3.5 border-[1.8px] border-cafe-800 rounded-[3px]"></span>
+            </button>
+            <!-- Circle Home Icon -->
+            <button type="button" data-action="home" class="p-2 rounded-xl hover:bg-cafe-200/70 transition active:scale-90" aria-label="Home / All Items">
+                <span class="block w-4 h-4 border-[1.8px] border-cafe-800 rounded-full"></span>
+            </button>
+            <!-- Triangle Back Icon -->
+            <button type="button" data-action="back" class="p-2 rounded-xl hover:bg-cafe-200/70 transition active:scale-90" aria-label="Back">
+                <svg class="w-4 h-4 text-cafe-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="19 4 5 12 19 20 19 4"></polygon>
+                </svg>
+            </button>
+        </footer>
+
+    </div>
+<script type="module" src="design.js"></script>
+</body>
+</html>

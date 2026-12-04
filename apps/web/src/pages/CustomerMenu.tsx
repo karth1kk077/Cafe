@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   api,
@@ -15,14 +15,11 @@ import {
   type PendingCheckout, type StoredCartLine, type StoredSession,
 } from "../lib/session";
 import { haptic, HAPTIC_SUCCESS } from "../lib/haptics";
-import { MenuHeader, type MenuStatus } from "../components/customer/MenuHeader";
-import { CategoryTabs } from "../components/customer/CategoryTabs";
-import { MenuItemCard } from "../components/customer/MenuItemCard";
+import { BistroMenu } from "../components/customer/BistroMenu";
 import { ItemSheet } from "../components/customer/ItemSheet";
-import { CartBar } from "../components/customer/CartBar";
 import { CartSheet } from "../components/customer/CartSheet";
 import { Toast, type ToastMessage, type ToastTone } from "../components/customer/Toast";
-import { AlertIcon, CoffeeIcon, MenuBookIcon, RefreshIcon } from "../components/ui/Icon";
+import { AlertIcon, CoffeeIcon, RefreshIcon } from "../components/ui/Icon";
 
 function newIdempotencyKey() {
   return crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`;
@@ -30,21 +27,19 @@ function newIdempotencyKey() {
 
 function MenuSkeleton() {
   return (
-    <div className="mx-auto max-w-2xl space-y-4 p-4" aria-busy="true" aria-live="polite">
-      <div className="h-8 w-32 animate-pulse rounded bg-line" />
-      <div className="h-11 animate-pulse rounded-control bg-line" />
-      {[0, 1, 2].map((row) => (
-        <div key={row} className="card flex gap-3 p-3">
-          <div className="grid h-[5.5rem] w-[5.5rem] shrink-0 animate-pulse place-items-center rounded-control bg-cream-deep">
-            <CoffeeIcon size={26} className="text-line-strong" />
+    <div className="mx-auto max-w-5xl p-3 sm:p-6" aria-busy="true" aria-live="polite">
+      <div className="mb-4 h-6 w-32 animate-pulse rounded bg-neutral-200" />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((card) => (
+          <div key={card} className="rounded-[26px] border border-neutral-200 bg-white p-3">
+            <div className="grid aspect-square animate-pulse place-items-center rounded-2xl bg-neutral-100">
+              <CoffeeIcon size={30} className="text-neutral-300" />
+            </div>
+            <div className="mx-auto mt-3 h-4 w-2/3 animate-pulse rounded bg-neutral-200" />
+            <div className="mt-4 h-8 animate-pulse rounded bg-neutral-100" />
           </div>
-          <div className="flex-1 space-y-2 py-1">
-            <div className="h-4 w-2/3 animate-pulse rounded bg-line" />
-            <div className="h-3 w-full animate-pulse rounded bg-line" />
-            <div className="h-8 w-20 animate-pulse rounded-control bg-line" />
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
       <span className="sr-only">Loading menu…</span>
     </div>
   );
@@ -81,14 +76,12 @@ export function CustomerMenu() {
 
 function TableMenu({ tableCode }: { tableCode: string }) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [{ lines: cart, checkout }, setStoredCart] = useState(() => loadCart(tableCode));
-  const [menuSearch, setMenuSearch] = useState("");
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [customizing, setCustomizing] = useState<PublicMenuItem | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
-  const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
 
   function showToast(text: string, tone: ToastTone = "success") {
     setToast({ id: Date.now(), text, tone });
@@ -144,51 +137,10 @@ function TableMenu({ tableCode }: { tableCode: string }) {
     };
   }, [tableInfo?.sessionToken, tableCode, queryClient]);
 
-  const categories = useMemo(() => menu?.categories ?? [], [menu]);
   const canOrder = tableInfo?.canOrder ?? false;
   const orderable = tableInfo?.orderable ?? false;
   const canBrowseOrder = canOrder || orderable;
   const sessionStatus = tableInfo?.session?.status;
-
-  // Scroll-spy: the chip for the section whose heading passed under the sticky
-  // header wins. Runs on scroll and whenever filtering changes the layout.
-  const updateActiveCategory = useCallback(() => {
-    if (!categories.length) return;
-    const threshold = 210;
-    let current: string | null = null;
-    for (const category of categories) {
-      const section = sectionRefs.current[category.id];
-      if (section && section.getBoundingClientRect().top <= threshold) current = category.id;
-    }
-    const next = current ?? categories[0]?.id ?? null;
-    setActiveCategory((previous) => (previous === next ? previous : next));
-  }, [categories]);
-
-  useEffect(() => {
-    // Measure after layout so the first chip matches what is actually on screen.
-    const frame = window.requestAnimationFrame(updateActiveCategory);
-    window.addEventListener("scroll", updateActiveCategory, { passive: true });
-    window.addEventListener("resize", updateActiveCategory);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updateActiveCategory);
-      window.removeEventListener("resize", updateActiveCategory);
-    };
-  }, [updateActiveCategory]);
-
-  const filtered = useMemo(() => {
-    const query = menuSearch.trim().toLowerCase();
-    if (!query) return categories;
-    return categories
-      .map((category) => ({
-        ...category,
-        items: category.items.filter(
-          (item) =>
-            item.name.toLowerCase().includes(query) || item.description?.toLowerCase().includes(query)
-        ),
-      }))
-      .filter((category) => category.items.length > 0);
-  }, [categories, menuSearch]);
 
   const itemCount = cart.reduce((sum, line) => sum + line.quantity, 0);
   const subtotal = cart.reduce((sum, line) => sum + line.unitPriceMinor * line.quantity, 0);
@@ -233,11 +185,6 @@ function TableMenu({ tableCode }: { tableCode: string }) {
       .map((line) => (line.key === key ? { ...line, quantity: line.quantity + delta } : line))
       .filter((line) => line.quantity > 0);
     if (editCart(lines)) haptic(8);
-  }
-
-  function selectCategory(id: string) {
-    setActiveCategory(id);
-    sectionRefs.current[id]?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   /**
@@ -352,34 +299,9 @@ function TableMenu({ tableCode }: { tableCode: string }) {
     orderMutation.mutate();
   }
 
-  const tableStatus = ((): MenuStatus | null => {
-    if (!tableInfo) return null;
-    if (sessionStatus === "PENDING") {
-      return {
-        tone: "warn",
-        message: "Your table is waiting for a team member to confirm. Browse and build your order in the meantime.",
-      } satisfies MenuStatus;
-    }
-    if (sessionStatus === "BILL_REQUESTED" || sessionStatus === "PAYMENT_PENDING") {
-      return {
-        tone: "warn",
-        message: "Ordering is paused while your bill is settled. Ask a team member if you would like to add something.",
-      } satisfies MenuStatus;
-    }
-    if (!orderable) {
-      return {
-        tone: "warn",
-        message: "This table isn’t taking orders right now. Please ask a team member for help.",
-      } satisfies MenuStatus;
-    }
-    if (!canOrder) {
-      return {
-        tone: "info",
-        message: "Browse freely — your table opens automatically when you place your first order.",
-      } satisfies MenuStatus;
-    }
-    return null;
-  })();
+  const tableStatus = sessionStatus === "PENDING"
+    ? "Your table is waiting for a team member to confirm."
+    : canBrowseOrder ? null : "This table isn’t taking orders right now. Please ask a team member for help.";
 
   if (tableLoading) return <MenuSkeleton />;
 
@@ -398,83 +320,34 @@ function TableMenu({ tableCode }: { tableCode: string }) {
   }
 
   return (
-    <div className="min-h-screen bg-cream pb-32">
-      <div className="sticky top-0 z-20">
-        <MenuHeader
-          cafeName={menu?.settings.cafeName ?? "Smart Café"}
-          tableNumber={tableInfo?.table.number ?? "…"}
-          search={menuSearch}
-          onSearchChange={setMenuSearch}
-          status={tableStatus}
-          ordersHref={`/t/${tableCode}/orders`}
+    <div className="min-h-dvh bg-white">
+      <div className="relative mx-auto w-full max-w-[390px]" inert={cartOpen || !!customizing}>
+        <div className="sr-only">
+          <span>Table {tableInfo?.table.number}</span>
+          {tableStatus && <span role="status">{tableStatus}</span>}
+        </div>
+        <BistroMenu
+          menu={menu}
+          itemCount={itemCount}
+          cartLocked={cartLocked}
+          onAddItem={(item) => {
+            if (item.variants.length || item.addons.length) setCustomizing(item);
+            else addSimpleItem(item);
+          }}
+          onOpenCart={() => setCartOpen(true)}
+          onOpenOrders={() => navigate(`/t/${tableCode}/orders`)}
         />
-        <CategoryTabs categories={filtered} activeId={activeCategory} onSelect={selectCategory} />
-      </div>
-
-      <main className="mx-auto max-w-2xl space-y-6 p-3 pt-4">
         {menuError && (
-          <div className="card p-4 text-sm" role="alert">
-            <div className="flex items-start gap-2">
-              <AlertIcon size={17} className="mt-0.5 shrink-0 text-danger" />
-              <div>
-                <p className="font-semibold">The menu didn’t load.</p>
-                <p className="mt-1 text-muted">{menuError.message}</p>
-              </div>
-            </div>
+          <div className="card absolute inset-x-4 bottom-20 p-4 text-sm" role="alert">
+            <p className="font-semibold">The menu didn’t load.</p>
+            <p className="mt-1 text-muted">{menuError.message}</p>
             <button type="button" className="btn btn-ghost mt-3" onClick={() => refetchMenu()}>
               <RefreshIcon size={15} />
               Try again
             </button>
           </div>
         )}
-
-        {!menu && !menuError && <MenuSkeleton />}
-
-        {filtered.map((category) => (
-          <section
-            key={category.id}
-            id={`menu-${category.id}`}
-            ref={(element) => {
-              sectionRefs.current[category.id] = element;
-            }}
-            className="scroll-mt-52"
-            aria-labelledby={`menu-heading-${category.id}`}
-          >
-            <h2
-              id={`menu-heading-${category.id}`}
-              className="section-label mb-2 px-1"
-            >
-              {category.name}
-            </h2>
-            <div className="grid gap-3">
-              {category.items.map((item) => (
-                <MenuItemCard key={item.id} item={item} onAdd={addSimpleItem} onCustomize={setCustomizing} cartLocked={cartLocked} />
-              ))}
-            </div>
-          </section>
-        ))}
-
-        {menu && !filtered.length && (
-          <div className="card p-8 text-center">
-            <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-cream-deep text-copper/70">
-              <MenuBookIcon size={26} />
-            </span>
-            <p className="display text-lg font-semibold">
-              {menuSearch.trim() ? "Nothing matched that search" : "The menu is being updated"}
-            </p>
-            <p className="mt-1 text-sm text-muted">
-              {menuSearch.trim() ? "Try a shorter word, or clear the search to see everything." : "Please ask a team member for help."}
-            </p>
-            {menuSearch.trim() && (
-              <button type="button" className="btn btn-ghost mt-4" onClick={() => setMenuSearch("")}>
-                Clear search
-              </button>
-            )}
-          </div>
-        )}
-      </main>
-
-      {!cartOpen && <CartBar itemCount={itemCount} subtotalMinor={subtotal} onOpen={() => setCartOpen(true)} />}
+      </div>
 
       <CartSheet
         open={cartOpen}
