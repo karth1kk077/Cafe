@@ -8,29 +8,17 @@
 <link rel="stylesheet" href="design.css">
 </head>
 <body>
-<div id="phone-frame" class="relative w-full max-w-[390px] h-[844px] max-h-[94vh] bg-cafe-50 rounded-[44px] shadow-phone overflow-hidden flex flex-col border border-neutral-300/60">
+<div id="bistro-menu" class="relative h-full w-full bg-cafe-50 overflow-hidden flex flex-col">
 
         <!-- Soft Atmospheric Header Backdrop -->
         <div class="absolute inset-x-0 top-0 h-[238px] bg-gradient-to-b from-cafe-100/95 via-cafe-50/85 to-transparent pointer-events-none z-0"></div>
 
-        <!-- Top Mobile Status Bar with Pill Notch (Matches Reference Sketch) -->
-        <div class="relative text-cafe-900 px-6 pt-3 pb-1 flex items-center justify-between text-[11px] font-semibold tracking-wide z-30 shrink-0">
-            <span id="status-time">9:41</span>
-            <!-- Top Pill Notch -->
-            <div class="w-24 h-5 bg-cafe-950 rounded-full border border-cafe-800/40 shadow-inner"></div>
-            <div class="flex items-center gap-1.5 text-cafe-900">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="wifi" aria-hidden="true" class="lucide lucide-wifi w-3.5 h-3.5"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.859a10 10 0 0 1 14 0"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path></svg>
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="battery-charging" aria-hidden="true" class="lucide lucide-battery-charging w-4 h-4"><path d="m11 7-3 5h4l-3 5"></path><path d="M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935"></path><path d="M22 14v-4"></path><path d="M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936"></path></svg>
-            </div>
-        </div>
-
-        <!-- Centered "MENU" Header Beneath the Top Pill Notch (Matches Reference Sketch) -->
-        <header class="relative px-5 pt-1 pb-0.5 flex items-center justify-center z-20 shrink-0">
+        <header class="menu-header relative z-20 shrink-0">
             <div class="text-center">
                 <h1 class="font-display text-[22px] font-bold tracking-[0.22em] text-cafe-950 uppercase leading-none">MENU</h1>
                 <p class="text-[9.5px] uppercase tracking-[0.16em] text-cafe-700/80 font-semibold mt-1">Hyve Speciality Coffee · Alwal</p>
             </div>
-            <button type="button" class="absolute right-5 top-1/2 -translate-y-1/2 p-2 rounded-2xl bg-white/80 hover:bg-white border border-cafe-200/90 shadow-xs transition active:scale-95" aria-label="Review order" data-action="cart">
+            <button type="button" class="menu-header-button relative rounded-2xl bg-white/80 hover:bg-white border border-cafe-200/90 shadow-xs transition" aria-label="Review order" data-action="cart">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shopping-bag" aria-hidden="true" class="lucide lucide-shopping-bag w-4 h-4 text-cafe-950"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg>
             <span id="cart-count" class="cart-count" aria-hidden="true" hidden></span></button>
         </header>
@@ -115,29 +103,29 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-3.5 h-3.5 text-terracotta-500"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
                             <span>All</span>
                         </button>
-                        <button type="button" data-cat="coffee" data-slot="1" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="coffee" aria-hidden="true" class="lucide lucide-coffee w-3.5 h-3.5 text-cafe-600"><path d="M10 2v2"></path><path d="M14 2v2"></path><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"></path><path d="M6 2v2"></path></svg>
-                            <span>Coffee</span>
-                        </button>
-                        <button type="button" data-cat="other-drinks" data-slot="2" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-2 13H7L5 8Zm4 0 2-5 5-1M8 13h8"/></svg>
-                            <span>More Drinks</span>
-                        </button>
-                        <button type="button" data-cat="snacks" data-slot="3" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                        <button type="button" data-cat="snacks" data-slot="1" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="flame" aria-hidden="true" class="lucide lucide-flame w-3.5 h-3.5 text-cafe-600"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"></path></svg>
                             <span>Snacks</span>
                         </button>
-                        <button type="button" data-cat="burgers-sandwiches" data-slot="4" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
-                            <svg class="category-food-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#category-icon-burgers"></use></svg>
-                            <span>Burgers &amp; Sandwiches</span>
-                        </button>
-                        <button type="button" data-cat="pizza-pasta" data-slot="5" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                        <button type="button" data-cat="pizza-pasta" data-slot="2" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="pizza" aria-hidden="true" class="lucide lucide-pizza w-3.5 h-3.5 text-cafe-600"><path d="m12 14-1 1"></path><path d="m13.75 18.25-1.25 1.42"></path><path d="M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12"></path><path d="M18.8 9.3a1 1 0 0 0 2.1 7.7"></path><path d="M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z"></path></svg>
                             <span>Pizza &amp; Pasta</span>
                         </button>
-                        <button type="button" data-cat="bowls-salads" data-slot="6" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                        <button type="button" data-cat="burgers-sandwiches" data-slot="3" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg class="category-food-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#category-icon-burgers"></use></svg>
+                            <span>Burgers &amp; Sandwiches</span>
+                        </button>
+                        <button type="button" data-cat="bowls-salads" data-slot="4" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18a9 9 0 0 1-18 0Zm6 9h6M8 8c0-2 2-2 2-4m3 4c0-2 2-2 2-4"/></svg>
                             <span>Bowls &amp; Salads</span>
+                        </button>
+                        <button type="button" data-cat="coffee" data-slot="5" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="coffee" aria-hidden="true" class="lucide lucide-coffee w-3.5 h-3.5 text-cafe-600"><path d="M10 2v2"></path><path d="M14 2v2"></path><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"></path><path d="M6 2v2"></path></svg>
+                            <span>Coffee</span>
+                        </button>
+                        <button type="button" data-cat="other-drinks" data-slot="6" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-2 13H7L5 8Zm4 0 2-5 5-1M8 13h8"/></svg>
+                            <span>Drinks</span>
                         </button>
                         <button type="button" data-cat="desserts" data-slot="7" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
                             <svg class="category-food-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#category-icon-desserts"></use></svg>
@@ -147,29 +135,29 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-3.5 h-3.5 text-terracotta-500"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
                             <span>All</span>
                         </button>
-                        <button type="button" data-cat="coffee" data-slot="9" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="coffee" aria-hidden="true" class="lucide lucide-coffee w-3.5 h-3.5 text-cafe-600"><path d="M10 2v2"></path><path d="M14 2v2"></path><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"></path><path d="M6 2v2"></path></svg>
-                            <span>Coffee</span>
-                        </button>
-                        <button type="button" data-cat="other-drinks" data-slot="10" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-2 13H7L5 8Zm4 0 2-5 5-1M8 13h8"/></svg>
-                            <span>More Drinks</span>
-                        </button>
-                        <button type="button" data-cat="snacks" data-slot="11" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                        <button type="button" data-cat="snacks" data-slot="9" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="flame" aria-hidden="true" class="lucide lucide-flame w-3.5 h-3.5 text-cafe-600"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"></path></svg>
                             <span>Snacks</span>
                         </button>
-                        <button type="button" data-cat="burgers-sandwiches" data-slot="12" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
-                            <svg class="category-food-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#category-icon-burgers"></use></svg>
-                            <span>Burgers &amp; Sandwiches</span>
-                        </button>
-                        <button type="button" data-cat="pizza-pasta" data-slot="13" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                        <button type="button" data-cat="pizza-pasta" data-slot="10" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="pizza" aria-hidden="true" class="lucide lucide-pizza w-3.5 h-3.5 text-cafe-600"><path d="m12 14-1 1"></path><path d="m13.75 18.25-1.25 1.42"></path><path d="M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12"></path><path d="M18.8 9.3a1 1 0 0 0 2.1 7.7"></path><path d="M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z"></path></svg>
                             <span>Pizza &amp; Pasta</span>
                         </button>
-                        <button type="button" data-cat="bowls-salads" data-slot="14" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                        <button type="button" data-cat="burgers-sandwiches" data-slot="11" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg class="category-food-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#category-icon-burgers"></use></svg>
+                            <span>Burgers &amp; Sandwiches</span>
+                        </button>
+                        <button type="button" data-cat="bowls-salads" data-slot="12" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18a9 9 0 0 1-18 0Zm6 9h6M8 8c0-2 2-2 2-4m3 4c0-2 2-2 2-4"/></svg>
                             <span>Bowls &amp; Salads</span>
+                        </button>
+                        <button type="button" data-cat="coffee" data-slot="13" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="coffee" aria-hidden="true" class="lucide lucide-coffee w-3.5 h-3.5 text-cafe-600"><path d="M10 2v2"></path><path d="M14 2v2"></path><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"></path><path d="M6 2v2"></path></svg>
+                            <span>Coffee</span>
+                        </button>
+                        <button type="button" data-cat="other-drinks" data-slot="14" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-2 13H7L5 8Zm4 0 2-5 5-1M8 13h8"/></svg>
+                            <span>Drinks</span>
                         </button>
                         <button type="button" data-cat="desserts" data-slot="15" class="category-pill flex items-center gap-1 rounded-full border text-[11px] font-semibold cursor-pointer select-none">
                             <svg class="category-food-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#category-icon-desserts"></use></svg>
@@ -183,7 +171,7 @@
             <div aria-hidden="true" class="glassy-horizon-line relative z-30 h-[6px] w-full -mt-[2px]"></div>
         </section>
         <!-- Menu and photo source: https://www.swiggy.com/city/hyderabad/hyve-speciality-coffee-alwal-rest1161769 -->
-        <main id="menu-scroll-container" class="relative z-10 flex-1 overflow-y-auto no-scrollbar px-4 pt-1 pb-24">
+        <main id="menu-scroll-container" class="relative z-10 flex-1 overflow-y-auto no-scrollbar px-4 pt-1">
             <p id="empty-category" class="py-5 text-center text-xs text-neutral-600" hidden>No items in this category.</p>
             <div id="food-grid" class="grid grid-cols-2 gap-3.5">
                 <article data-menu-item="8028d31a-c2cf-52a5-b158-f3176a015153" data-category="coffee" class="bg-white rounded-[26px] p-3 border border-cafe-200/70 flex flex-col items-center text-center">
@@ -1215,24 +1203,6 @@
                 </article>
             </div>
         </main>
-
-        <!-- Bottom Android-Style Navigation Bar (Matches □, ○, ◁ in user's wireframe) -->
-        <footer class="h-[44px] bg-cafe-100/95 backdrop-blur-md border-t border-cafe-200/80 px-12 flex items-center justify-between shrink-0 z-30">
-            <!-- Square Overview Icon -->
-            <button type="button" class="p-2 rounded-xl hover:bg-cafe-200/70 transition" aria-label="Orders &amp; bill" data-action="orders">
-                <span class="block w-3.5 h-3.5 border-[1.8px] border-cafe-800 rounded-[3px]"></span>
-            </button>
-            <!-- Circle Home Icon -->
-            <button type="button" data-action="home" class="p-2 rounded-xl hover:bg-cafe-200/70 transition active:scale-90" aria-label="Home / All Items">
-                <span class="block w-4 h-4 border-[1.8px] border-cafe-800 rounded-full"></span>
-            </button>
-            <!-- Triangle Back Icon -->
-            <button type="button" data-action="back" class="p-2 rounded-xl hover:bg-cafe-200/70 transition active:scale-90" aria-label="Back">
-                <svg class="w-4 h-4 text-cafe-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="19 4 5 12 19 20 19 4"></polygon>
-                </svg>
-            </button>
-        </footer>
 
     </div>
 <script type="module" src="design.js"></script>

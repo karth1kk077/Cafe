@@ -36,21 +36,19 @@ export function BistroMenu({
   cartLocked,
   onAddItem,
   onOpenCart,
-  onOpenOrders,
 }: {
   menu: PublicMenuResponse | undefined;
   itemCount: number;
   cartLocked: boolean;
   onAddItem: (item: PublicMenuItem) => void;
   onOpenCart: () => void;
-  onOpenOrders: () => void;
 }) {
   const [frame, setFrame] = useState<Document | null>(null);
   const cards = useMemo(() => (menu ? getCards(menu) : []), [menu]);
 
   function onLoad(event: SyntheticEvent<HTMLIFrameElement>) {
     const document = event.currentTarget.contentDocument;
-    if (document?.getElementById("phone-frame")) setFrame(document);
+    if (document?.getElementById("bistro-menu")) setFrame(document);
   }
 
   useEffect(() => {
@@ -90,9 +88,6 @@ export function BistroMenu({
         case "cart":
           onOpenCart();
           break;
-        case "orders":
-          onOpenOrders();
-          break;
         case "add": {
           const card = cards.find(({ item }) => item.id === itemId);
           if (!cartLocked && card && card.item.isAvailable !== false) onAddItem(card.item);
@@ -102,14 +97,14 @@ export function BistroMenu({
     }
     frame.addEventListener("cafe-menu-action", onAction);
     return () => frame.removeEventListener("cafe-menu-action", onAction);
-  }, [cards, cartLocked, frame, onAddItem, onOpenCart, onOpenOrders]);
+  }, [cards, cartLocked, frame, onAddItem, onOpenCart]);
 
   return (
     <iframe
       title="Café food ordering menu"
       src={framePath}
       onLoad={onLoad}
-      className="block h-dvh min-h-80 w-full max-w-[390px] border-0"
+      className="block h-full w-full border-0"
     />
   );
 }

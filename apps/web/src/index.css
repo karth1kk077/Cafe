@@ -461,6 +461,23 @@ a:focus-visible {
 .animate-rise {
   animation: cafe-rise 260ms var(--ease-cafe) both;
 }
+@keyframes cafe-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes cafe-toast-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.animate-item-toast {
+  animation: cafe-toast-in 380ms ease-out both, cafe-toast-out 240ms ease-in 1s forwards;
+}
 @keyframes cafe-fade {
   from {
     opacity: 0;

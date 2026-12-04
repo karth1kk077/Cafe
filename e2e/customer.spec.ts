@@ -87,6 +87,9 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
 
   const menu = page.frameLocator('iframe[title="Café food ordering menu"]');
   await expect(menu.getByRole("heading", { name: "MENU", exact: true })).toBeVisible();
+  await expect(menu.getByText("9:41", { exact: true })).toHaveCount(0);
+  await expect(menu.locator("footer")).toHaveCount(0);
+  await expect(menu.getByRole("button", { name: "Orders & bill" })).toHaveCount(0);
   // A bare scan must not occupy the table: ordering opens on the first order.
   const initialTable = await request.get(`/api/public/tables/${tableToken}`);
   expect((await initialTable.json()).session).toBeNull();
@@ -96,9 +99,9 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
   await expect(menu.locator("#food-grid article").first().locator("img")).toHaveAttribute("src", "/menu-photos/spanish-latte.jpg");
   const wheel = menu.getByRole("group", { name: "Menu categories" });
   await wheel.getByRole("button", { name: "All", exact: true, pressed: true }).first().press("ArrowRight");
-  await expect(wheel.getByRole("button", { name: "Coffee", exact: true, pressed: true }).first()).toBeFocused();
+  await expect(wheel.getByRole("button", { name: "Snacks", exact: true, pressed: true }).first()).toBeFocused();
   await expect(menu.getByRole("heading", { name: itemName })).toBeHidden();
-  await menu.getByRole("button", { name: "Back", exact: true }).click();
+  await wheel.getByRole("button", { name: "Snacks", exact: true, pressed: true }).first().press("ArrowLeft");
   await expect(menu.getByRole("heading", { name: itemName })).toBeVisible();
 
   const overflow = await page.evaluate(
@@ -160,7 +163,8 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
   await secondDevice.close();
 
   // Tracking screen shows the live stepper and the running bill.
-  await menu.getByRole("button", { name: /Orders & bill/i }).click();
+  await menu.getByRole("button", { name: "Review order", exact: true }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Track orders" }).click();
   await expect(page).toHaveURL(new RegExp(`/t/${tableToken}/orders`));
   await expect(page.getByRole("heading", { name: "Your order" })).toBeVisible();
   await expect(page.getByText(itemName).first()).toBeVisible();

@@ -1,4 +1,19 @@
-  body { margin: 0; width: 100%; height: 100vh; overflow: hidden; background: #FFFFFF; }
+  body { margin: 0; width: 100%; height: 100dvh; overflow: hidden; background: #FFFFFF; }
+  .menu-header {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 12px 2px;
+  }
+  .menu-header > div { grid-column: 2; }
+  .menu-header-button {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .menu-header-button:focus-visible { outline: 2px solid #333333; outline-offset: 2px; }
   .rainbow-arch-wrapper { position: relative; width: 100%; height: 102px; overflow: visible; }
   .rainbow-faded-mask { -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.96) 56%, rgba(0,0,0,0.72) 86%, rgba(0,0,0,0.48) 100%); mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.96) 56%, rgba(0,0,0,0.72) 86%, rgba(0,0,0,0.48) 100%); }
   #rainbow-svg {
@@ -33,8 +48,13 @@
   .category-food-icon { flex: none; color: #666666; }
   .category-pill[aria-pressed="true"] svg { color: #FFFFFF; }
   .category-pill:focus-visible { outline: 2px solid #333333; outline-offset: 2px; }
+  #food-grid article { padding: 10px; }
+  #food-grid article > .aspect-square {
+    aspect-ratio: 3 / 2;
+    margin-bottom: 8px;
+  }
   #food-grid article[hidden] { display: none; }
-  #menu-scroll-container { scrollbar-width: none; }
+  #menu-scroll-container { scrollbar-width: none; padding-bottom: 1rem; }
   #menu-scroll-container::-webkit-scrollbar { display: none; }
 
 @font-face {

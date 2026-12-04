@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   api,
@@ -76,15 +76,15 @@ export function CustomerMenu() {
 
 function TableMenu({ tableCode }: { tableCode: string }) {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const [{ lines: cart, checkout }, setStoredCart] = useState(() => loadCart(tableCode));
   const [customizing, setCustomizing] = useState<PublicMenuItem | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const dismissToast = useCallback(() => setToast(null), []);
 
-  function showToast(text: string, tone: ToastTone = "success") {
-    setToast({ id: Date.now(), text, tone });
+  function showToast(text: string, tone: ToastTone = "success", kind?: ToastMessage["kind"]) {
+    setToast((previous) => ({ id: (previous?.id ?? 0) + 1, text, tone, kind }));
   }
 
   const {
@@ -165,7 +165,7 @@ function TableMenu({ tableCode }: { tableCode: string }) {
       : [...cart, line];
     if (!editCart(lines)) return;
     haptic();
-    showToast(`${line.name} added`, "success");
+    showToast(`${line.name} added`, "success", "item-added");
   }
 
   function addSimpleItem(item: PublicMenuItem) {
@@ -320,8 +320,8 @@ function TableMenu({ tableCode }: { tableCode: string }) {
   }
 
   return (
-    <div className="min-h-dvh bg-white">
-      <div className="relative mx-auto w-full max-w-[390px]" inert={cartOpen || !!customizing}>
+    <div className="h-dvh bg-white pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
+      <div className="relative mx-auto h-full w-full max-w-[480px]" inert={cartOpen || !!customizing}>
         <div className="sr-only">
           <span>Table {tableInfo?.table.number}</span>
           {tableStatus && <span role="status">{tableStatus}</span>}
@@ -335,7 +335,6 @@ function TableMenu({ tableCode }: { tableCode: string }) {
             else addSimpleItem(item);
           }}
           onOpenCart={() => setCartOpen(true)}
-          onOpenOrders={() => navigate(`/t/${tableCode}/orders`)}
         />
         {menuError && (
           <div className="card absolute inset-x-4 bottom-20 p-4 text-sm" role="alert">
@@ -360,6 +359,7 @@ function TableMenu({ tableCode }: { tableCode: string }) {
         awaitingConfirmation={!!checkout}
         error={orderError}
         canOrder={canBrowseOrder || !!checkout}
+        ordersPath={trackedSessionId || loadSession(tableCode) ? `/t/${tableCode}/orders` : undefined}
       />
 
       <ItemSheet
@@ -370,7 +370,7 @@ function TableMenu({ tableCode }: { tableCode: string }) {
         onAdd={addLine}
       />
 
-      <Toast toast={toast} onDismiss={() => setToast(null)} className="bottom-24" />
+      <Toast toast={toast} onDismiss={dismissToast} className="bottom-24" />
 
       {itemCount > 0 && (
         <span className="sr-only" aria-live="polite">

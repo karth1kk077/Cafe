@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { formatMoney } from "../../lib/api";
 import type { StoredCartLine } from "../../lib/session";
 import { BottomSheet } from "./BottomSheet";
@@ -18,6 +19,7 @@ export function CartSheet({
   awaitingConfirmation,
   error,
   canOrder,
+  ordersPath,
 }: {
   open: boolean;
   lines: StoredCartLine[];
@@ -29,6 +31,7 @@ export function CartSheet({
   awaitingConfirmation: boolean;
   error: string | null;
   canOrder: boolean;
+  ordersPath?: string;
 }) {
   const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
 
@@ -59,6 +62,11 @@ export function CartSheet({
               ? "Confirm this order before changing your cart."
               : "Taxes and service are added to your bill at the table."}
           </p>
+          {ordersPath && (
+            <Link to={ordersPath} replace className="btn btn-ghost w-full">
+              Track orders
+            </Link>
+          )}
         </div>
       }
     >
