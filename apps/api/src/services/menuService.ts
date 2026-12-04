@@ -1,10 +1,10 @@
 import { prisma } from "../lib/prisma.js";
 import { NotFoundError } from "../lib/errors.js";
 
-export async function getSettings() {
-  let settings = await prisma.settings.findUnique({ where: { id: "singleton" } });
+export async function getSettings(db: Pick<typeof prisma, "settings"> = prisma) {
+  let settings = await db.settings.findUnique({ where: { id: "singleton" } });
   if (!settings) {
-    settings = await prisma.settings.create({ data: { id: "singleton" } });
+    settings = await db.settings.create({ data: { id: "singleton" } });
   }
   return settings;
 }

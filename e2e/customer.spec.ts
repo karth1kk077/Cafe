@@ -106,7 +106,19 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
 
   await page.getByRole("button", { name: /Review order/i }).click();
   await expect(page.getByRole("dialog", { name: "Your order" })).toBeVisible();
+
+  // Commit the order, then simulate losing the response on the way back to the phone.
+  await page.route("**/api/public/orders", async (route) => {
+    const response = await route.fetch();
+    expect(response.status()).toBe(201);
+    await route.abort();
+  }, { times: 1 });
   await page.getByRole("button", { name: /Place order/i }).click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("button", { name: /Review order/i }).click();
+  await page.getByRole("button", { name: /Retry order/i }).click();
   await expect(page.getByText(/Order placed/i)).toBeVisible({ timeout: 15_000 });
 
   // The session was opened lazily and the order is attached to it.

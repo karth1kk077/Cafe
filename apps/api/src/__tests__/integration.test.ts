@@ -91,6 +91,11 @@ async function closeSessionClean(sessionId: string) {
     await patchItem(it.id, "READY", chefToken).ok(() => true);
     await patchItem(it.id, "SERVED", waiterToken).ok(() => true);
   }
+  await request(app)
+    .post("/api/staff/bills/generate")
+    .set("Authorization", `Bearer ${waiterToken}`)
+    .send({ sessionId })
+    .ok(() => true);
   const bills = await prisma.bill.findMany({ where: { sessionId, status: { in: ["OPEN", "PARTIAL"] } } });
   for (const b of bills) {
     await request(app)
@@ -228,6 +233,17 @@ describe("session-scoped ordering authorization", () => {
     const count = await prisma.order.count({ where: { sessionId, id: a.body.order.id } });
     expect(count).toBe(1);
     await closeSessionClean(sessionId);
+
+    const lateRetry = await placeOrder(token, [{ menuItemId: latteId, quantity: 1 }], key);
+    expect(lateRetry.status).toBe(201);
+    expect(lateRetry.body.order.id).toBe(a.body.order.id);
+    expect(await prisma.order.count({ where: { sessionId } })).toBe(1);
+    const nextSession = await openOrderable();
+    const wrongSession = await placeOrder(nextSession.token, [{ menuItemId: latteId, quantity: 1 }], key);
+    expect(wrongSession.status).toBe(409);
+    expect(wrongSession.body.error.code).toBe("IDEMPOTENCY_CONFLICT");
+    expect(await prisma.order.count({ where: { sessionId: nextSession.sessionId } })).toBe(0);
+    await closeSessionClean(nextSession.sessionId);
   });
 
   it("rejects an unavailable item", async () => {
@@ -424,6 +440,103 @@ describe("item-level preparation lifecycle", () => {
 });
 
 describe("billing & session close", () => {
+  it("settles a legacy zero-total bill without a payment", async () => {
+    const sessionId = await openSession();
+    const legacy = await prisma.bill.create({
+      data: { billNumber: `legacy-zero-${sessionId}`, sessionId, tableId, subtotalMinor: 0, totalMinor: 0 },
+    });
+    const generated = await request(app).post("/api/staff/bills/generate")
+      .set("Authorization", `Bearer ${waiterToken}`).send({ sessionId });
+    expect(generated.status).toBe(201);
+    expect(generated.body.bill).toMatchObject({ id: legacy.id, status: "PAID", payments: [] });
+    const closed = await request(app).post(`/api/staff/sessions/${sessionId}/close`)
+      .set("Authorization", `Bearer ${waiterToken}`).send({});
+    expect(closed.status).toBe(200);
+  });
+
+  it("rejects collection of a legacy bill that contains a cancelled dish", async () => {
+    const { sessionId, token } = await openOrderable();
+    const placed = await placeOrder(token, [{ menuItemId: latteId, quantity: 1 }]);
+    const order = placed.body.order;
+    const item = order.items[0];
+    const legacy = await prisma.bill.create({
+      data: {
+        billNumber: `legacy-early-${sessionId}`, sessionId, tableId,
+        subtotalMinor: order.subtotalMinor, totalMinor: order.totalMinor,
+        lineItems: { create: {
+          orderId: order.id, nameSnapshot: item.nameSnapshot, quantity: item.quantity,
+          unitPriceMinor: item.unitPriceMinor, lineTotalMinor: item.lineTotalMinor,
+        } },
+      },
+    });
+    const pay = () => request(app).post("/api/staff/payments")
+      .set("Authorization", `Bearer ${waiterToken}`)
+      .send({ billId: legacy.id, amountMinor: legacy.totalMinor, method: "CASH" });
+
+    expect((await pay()).body.error.code).toBe("UNRESOLVED_ORDERS");
+    expect((await patchItem(item.id, "CANCELLED", waiterToken)).status).toBe(200);
+    expect((await pay()).body.error.code).toBe("BILL_ITEMS_CHANGED");
+    expect(await prisma.payment.count({ where: { billId: legacy.id } })).toBe(0);
+    await prisma.bill.update({ where: { id: legacy.id }, data: { status: "VOID" } });
+    await closeSessionClean(sessionId);
+  });
+
+  it("finalizes only settled items, requires payment coverage, and reuses a paid bill", async () => {
+    const { sessionId, token } = await openOrderable();
+    const order = await placeOrder(token, [{ menuItemId: latteId, quantity: 1 }]);
+    const itemId = order.body.order.items[0].id;
+    const bill = () => request(app).post("/api/staff/bills/generate")
+      .set("Authorization", `Bearer ${waiterToken}`).send({ sessionId });
+    const close = () => request(app).post(`/api/staff/sessions/${sessionId}/close`)
+      .set("Authorization", `Bearer ${waiterToken}`).send({});
+
+    const early = await bill();
+    expect(early.status).toBe(409);
+    expect(early.body.error.code).toBe("UNRESOLVED_ORDERS");
+    await patchItem(itemId, "PREPARING", chefToken);
+    await patchItem(itemId, "READY", chefToken);
+    await patchItem(itemId, "SERVED", waiterToken);
+    const withoutBill = await close();
+    expect(withoutBill.status).toBe(409);
+    expect(withoutBill.body.error.code).toBe("UNBILLED_ORDERS");
+
+    const generated = await Promise.all([bill(), bill()]);
+    expect(generated.map((response) => response.status)).toEqual([201, 201]);
+    const { id, totalMinor } = generated[0].body.bill;
+    expect(generated[1].body.bill.id).toBe(id);
+    const paid = await request(app).post("/api/staff/payments")
+      .set("Authorization", `Bearer ${waiterToken}`)
+      .send({ billId: id, amountMinor: totalMinor, method: "CASH" });
+    expect(paid.status).toBe(201);
+    expect((await bill()).body.bill).toMatchObject({ id, status: "PAID" });
+    expect((await close()).status).toBe(200);
+    const afterClose = await bill();
+    expect(afterClose.status).toBe(409);
+    expect(afterClose.body.error.code).toBe("SESSION_CLOSED");
+    expect(await prisma.bill.count({ where: { sessionId } })).toBe(1);
+
+    const reopened = await request(app).post(`/api/staff/sessions/${sessionId}/reopen`)
+      .set("Authorization", `Bearer ${adminToken}`).send({ reason: "Another order" });
+    expect(reopened.status).toBe(200);
+    const extra = await placeOrder(token, [{ menuItemId: latteId, quantity: 2 }]);
+    expect(extra.status).toBe(201);
+    const preview = await request(app).get(`/api/public/sessions/${sessionId}/bill`)
+      .set("x-session-token", token);
+    expect(preview.status).toBe(200);
+    expect(preview.body.isPreview).toBe(true);
+    expect(preview.body.bill.lineItems).toMatchObject([{ quantity: 2 }]);
+    const extraItemId = extra.body.order.items[0].id;
+    await patchItem(extraItemId, "PREPARING", chefToken);
+    await patchItem(extraItemId, "READY", chefToken);
+    await patchItem(extraItemId, "SERVED", waiterToken);
+    expect((await close()).body.error.code).toBe("UNBILLED_ORDERS");
+    const extraBill = await bill();
+    expect(extraBill.status).toBe(201);
+    expect(extraBill.body.bill.lineItems.map((line: { orderId: string }) => line.orderId))
+      .toEqual([extra.body.order.id]);
+    await closeSessionClean(sessionId);
+  });
+
   it("only closes once all items are served and the bill is paid", async () => {
     const { sessionId, token } = await openOrderable();
     const o = await placeOrder(token, [{ menuItemId: latteId, quantity: 1 }]);
@@ -563,6 +676,24 @@ describe("billing & session close", () => {
 });
 
 describe("concurrency", () => {
+  it("completes the parent order when two distinct dishes are served concurrently", async () => {
+    const { sessionId, token } = await openOrderable();
+    const response = await placeOrder(token, [
+      { menuItemId: latteId, quantity: 1 },
+      { menuItemId: latteId, quantity: 1 },
+    ]);
+    const { id, items } = response.body.order as { id: string; items: Array<{ id: string }> };
+    for (const item of items) {
+      await patchItem(item.id, "PREPARING", chefToken);
+      await patchItem(item.id, "READY", chefToken);
+    }
+    const served = await Promise.all(items.map((item) => patchItem(item.id, "SERVED", waiterToken)));
+    expect(served.map((result) => result.status)).toEqual([200, 200]);
+    const order = await prisma.order.findUniqueOrThrow({ where: { id } });
+    expect(order.status).toBe("COMPLETED");
+    await closeSessionClean(sessionId);
+  });
+
   it("handles two simultaneous order submissions safely", async () => {
     const { sessionId, token } = await openOrderable();
     const [ra, rb] = await Promise.all([

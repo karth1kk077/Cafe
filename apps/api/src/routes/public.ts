@@ -146,11 +146,15 @@ publicRouter.post(
   asyncHandler(async (req, res) => {
     const body = CreateOrderSchema.parse(req.body);
     const sessionId = req.customerSession!.sessionId;
-    const order = await createOrder({
+    const { order, created } = await createOrder({
       sessionId,
       items: body.items,
       idempotencyKey: body.idempotencyKey,
     });
+    if (!created) {
+      res.status(201).json({ order });
+      return;
+    }
     const table = await prisma.cafeTable.findUnique({ where: { id: order.tableId } });
     emitOrderCreated(
       {

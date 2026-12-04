@@ -19,9 +19,9 @@ Customers are account-less. `GET /public/tables/:tableCode` resolves the QR toke
 session is orderable, mints a **session-scoped token** (signed JWT, claim `{scope:"customer",
 sessionId, tableId}`). The SPA stores it and sends it as the `x-session-token` header on every
 subsequent customer call. The server never trusts a client-supplied session/table id: it uses the
-token's `sessionId`, and rejects requests whose token session does not match the resource. A page
-holding a token for a **closed** session is rejected with `409 SESSION_CLOSED`, so a stale tab or
-saved QR cannot silently order into the next session at the same table.
+token's `sessionId`, and rejects requests whose token session does not match the resource. A new
+order with a token for a **closed** session is rejected with `409 SESSION_CLOSED`. A retry with
+the same session token and idempotency key can still recover an order that already committed.
 
 ## Table QR codes
 
@@ -40,7 +40,7 @@ submission.
 |--------|------|------|-------|
 | GET | `/menu` | public | categories + items + variants + addons + settings |
 | GET | `/tables/:tableCode` | public | resolve QR token -> `{table, session, canOrder, orderable, sessionToken}`. `orderable:true` for an `AVAILABLE` table with no session (the session opens lazily on first order); `canOrder` stays `true` only for an `ACTIVE` session. A `PENDING` session is returned with `canOrder:false`; rate-limited (`RATE_LIMIT_MAX`); payload carries no internal IDs (404 for unknown/inactive tokens) |
-| POST | `/tables/:tableCode/session` | public | **QR-first lazy open.** Idempotently returns the table's current session or opens an `ACTIVE` one in a transaction (`FOR UPDATE` on the table row). A second phone joins the same session; a retry returns the same row. Returns `{table, session, canOrder, orderable, sessionToken}`. Does **not** re-open ordering when the session is `BILL_REQUESTED`/`PAYMENT_PENDING`. Audited `SESSION_OPENED` with `{source:"customer_qr"}`; emits `session.opened`; stricter rate limit (`SESSION_RATE_LIMIT_MAX`) |
+| POST | `/tables/:tableCode/session` | public | **QR-first lazy open.** Returns the table's current session or opens an `ACTIVE` one under a table row lock. A second phone or a retry gets the same session. Returns `{table, session, canOrder, orderable, sessionToken}`. Ordering stays paused in `BILL_REQUESTED` and `PAYMENT_PENDING`. Opening records `SESSION_OPENED` with `{source:"customer_qr"}` and emits `session.opened`. Uses `SESSION_RATE_LIMIT_MAX`. |
 | POST | `/tables/:tableCode/start-session` | public | Legacy customer "ask a waiter" flow: creates (or returns) a `PENDING` session for a waiter to confirm; never mints a token while pending; audited `SESSION_REQUESTED`. The QR-first client no longer uses this; calling `/session` promotes a leftover `PENDING` row to `ACTIVE` |
 | POST | `/orders` | `x-session-token` | create order; body `{idempotencyKey, items[]}` (no table/session/client prices); 409 `SESSION_CLOSED`; prices computed server-side |
 | GET | `/sessions/:sessionId/bill` | `x-session-token` | bill view: snapshot when generated, otherwise a preview from non-cancelled items; returns `{bill, paidMinor, dueMinor, isPreview, settings:{cafeName,currency,upiId}}` |
@@ -63,14 +63,14 @@ Client-sent prices/totals are ignored.
 | POST | `/tables/:tableId/sessions` | WAITER/ADMIN | open session directly (409 if one active) |
 | POST | `/sessions/:sessionId/confirm` | WAITER/ADMIN | confirm a customer-requested `PENDING` session -> `ACTIVE`; no-op if already active; audited `SESSION_CONFIRMED` |
 | GET | `/sessions/:sessionId` | WAITER/ADMIN | session detail |
-| POST | `/sessions/:sessionId/close` | WAITER/ADMIN | 409 `UNPAID_BALANCE` / `UNRESOLVED_ORDERS` |
+| POST | `/sessions/:sessionId/close` | WAITER/ADMIN | 409 `UNPAID_BALANCE`, `UNRESOLVED_ORDERS`, or `UNBILLED_ORDERS` |
 | POST | `/sessions/:sessionId/reopen` | ADMIN | audited reopen |
 | GET | `/orders` | KITCHEN/WAITER/ADMIN | `?status=A,B` filter (derived summary statuses) |
 | GET | `/orders/:orderId` | KITCHEN/WAITER/ADMIN | order detail incl. item statuses + history |
 | GET | `/order-items/ready` | WAITER/ADMIN | ready-dish pickup queue (oldest first) |
 | PATCH | `/order-items/:itemId/status` | KITCHEN/WAITER/ADMIN | transition one item; role + legality enforced; 409 `INVALID_TRANSITION` |
 | POST | `/order-items/:itemId/cancel` | KITCHEN/WAITER/ADMIN | cancel one item `{reason?}`; post-prep cancel requires supervisor (WAITER/ADMIN) |
-| POST | `/bills/generate` | WAITER/ADMIN | `{sessionId}`; immutable snapshot; cancelled items excluded |
+| POST | `/bills/generate` | WAITER/ADMIN | Takes `{sessionId}`. Creates an immutable bill for served orders that still need billing once all dishes are served or cancelled. Retries reuse the existing bill when nothing new needs billing. Closed sessions return 409 `SESSION_CLOSED`. |
 | GET | `/bills/:billId` | WAITER/ADMIN | bill + lines + payments |
 | POST | `/payments` | WAITER/ADMIN | `{billId,amountMinor,method,reference?}`; 409 overpay/already-paid |
 | GET | `/assistance` | WAITER/ADMIN | open requests |

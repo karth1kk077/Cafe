@@ -9,10 +9,12 @@ export function MenuItemCard({
   item,
   onAdd,
   onCustomize,
+  cartLocked,
 }: {
   item: PublicMenuItem;
   onAdd: (item: PublicMenuItem) => void;
   onCustomize: (item: PublicMenuItem) => void;
+  cartLocked: boolean;
 }) {
   const hasChoices = item.variants.length > 0 || item.addons.length > 0;
   const available = item.isAvailable !== false;
@@ -60,6 +62,7 @@ export function MenuItemCard({
               type="button"
               className={`btn ${hasChoices ? "btn-ghost" : "btn-accent"} btn-sm`}
               aria-label={hasChoices ? `Choose options for ${item.name}` : `Add ${item.name} to order`}
+              disabled={cartLocked}
               onClick={() => (hasChoices ? onCustomize(item) : onAdd(item))}
             >
               {hasChoices ? (

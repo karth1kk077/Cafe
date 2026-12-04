@@ -15,6 +15,7 @@ export function CartSheet({
   onQuantity,
   onPlaceOrder,
   placing,
+  awaitingConfirmation,
   error,
   canOrder,
 }: {
@@ -25,6 +26,7 @@ export function CartSheet({
   onQuantity: (key: string, delta: number) => void;
   onPlaceOrder: () => void;
   placing: boolean;
+  awaitingConfirmation: boolean;
   error: string | null;
   canOrder: boolean;
 }) {
@@ -50,10 +52,12 @@ export function CartSheet({
             onClick={onPlaceOrder}
             disabled={placing || !lines.length || !canOrder}
           >
-            {placing ? "Sending to the kitchen…" : `Place order · ${formatMoney(subtotalMinor)}`}
+            {placing ? "Sending to the kitchen…" : `${awaitingConfirmation ? "Retry order" : "Place order"} · ${formatMoney(subtotalMinor)}`}
           </button>
           <p className="text-center text-xs text-muted">
-            Taxes and service are added to your bill at the table.
+            {awaitingConfirmation
+              ? "Confirm this order before changing your cart."
+              : "Taxes and service are added to your bill at the table."}
           </p>
         </div>
       }
@@ -96,6 +100,7 @@ export function CartSheet({
                     type="button"
                     className="btn btn-ghost btn-icon !min-h-9 !border-0 !bg-transparent !px-2"
                     aria-label={`Remove one ${line.name}`}
+                    disabled={placing || awaitingConfirmation}
                     onClick={() => onQuantity(line.key, -1)}
                   >
                     <MinusIcon size={15} />
@@ -105,6 +110,7 @@ export function CartSheet({
                     type="button"
                     className="btn btn-ghost btn-icon !min-h-9 !border-0 !bg-transparent !px-2"
                     aria-label={`Add one ${line.name}`}
+                    disabled={placing || awaitingConfirmation}
                     onClick={() => onQuantity(line.key, 1)}
                   >
                     <PlusIcon size={15} />

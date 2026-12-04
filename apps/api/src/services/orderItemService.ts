@@ -33,6 +33,12 @@ export interface TransitionInput {
  */
 export async function transitionOrderItem(input: TransitionInput) {
   return prisma.$transaction(async (tx) => {
+    // Serialize transitions across different dishes before reading the order summary.
+    await tx.$queryRaw`
+      SELECT o.id FROM "Order" o JOIN "OrderItem" i ON i."orderId" = o.id
+      WHERE i.id = ${input.itemId}::uuid
+      FOR NO KEY UPDATE OF o
+    `;
     const locked = await tx.$queryRaw<Array<{ id: string; status: ItemStatus; orderId: string }>>`
       SELECT id, status, "orderId" FROM "OrderItem"
       WHERE id = ${input.itemId}::uuid

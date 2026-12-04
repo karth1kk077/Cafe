@@ -45,12 +45,10 @@ export async function createOrder(input: CreateOrderInput) {
       FOR UPDATE
     `;
     const session = locked[0];
-    if (!session || session.status !== "ACTIVE") throw new SessionClosedError();
+    if (!session) throw new SessionClosedError();
 
-    const table = await tx.cafeTable.findUnique({ where: { id: session.tableId } });
-    if (!table || !table.isActive) throw new NotFoundError("Table not found");
-
-    // Idempotency: return the original order for a repeated key on the same session.
+    // A lost response can be retried after the bill was requested or the table closed.
+    // Replay only an order already committed for this authenticated session.
     const existing = await tx.idempotencyKey.findUnique({ where: { key: input.idempotencyKey } });
     if (existing) {
       if (existing.sessionId !== session.id) {
@@ -61,11 +59,15 @@ export async function createOrder(input: CreateOrderInput) {
           where: { id: existing.resourceId },
           include: { items: { include: { addons: true } } },
         });
-        if (prior) return prior;
+        if (prior) return { order: prior, created: false };
       }
     }
 
-    const settings = await getSettings();
+    if (session.status !== "ACTIVE") throw new SessionClosedError();
+    const table = await tx.cafeTable.findUnique({ where: { id: session.tableId } });
+    if (!table || !table.isActive) throw new NotFoundError("Table not found");
+
+    const settings = await getSettings(tx);
 
     // Recompute everything from the database. Client prices/totals are ignored.
     let subtotalMinor = 0;
@@ -195,7 +197,7 @@ export async function createOrder(input: CreateOrderInput) {
       },
     });
 
-    return order;
+    return { order, created: true };
   });
 }
 

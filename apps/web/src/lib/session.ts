@@ -26,24 +26,40 @@ export interface StoredCartLine {
   specialInstructions?: string;
 }
 
-export function saveCart(tableCode: string, cart: StoredCartLine[]): void {
+export interface PendingCheckout {
+  session: StoredSession;
+  payload: {
+    idempotencyKey: string;
+    items: Pick<StoredCartLine, "menuItemId" | "variantId" | "addonIds" | "quantity" | "specialInstructions">[];
+  };
+}
+
+export interface StoredCart {
+  lines: StoredCartLine[];
+  checkout?: PendingCheckout;
+}
+
+export function saveCart(tableCode: string, cart: StoredCart): boolean {
   try {
-    if (cart.length) localStorage.setItem(CART_KEY(tableCode), JSON.stringify(cart));
+    if (cart.lines.length) localStorage.setItem(CART_KEY(tableCode), JSON.stringify(cart));
     else localStorage.removeItem(CART_KEY(tableCode));
+    return true;
   } catch {
-    /* storage unavailable */
+    return false;
   }
 }
 
-export function loadCart(tableCode: string): StoredCartLine[] {
+export function loadCart(tableCode: string): StoredCart {
   try {
     const raw = localStorage.getItem(CART_KEY(tableCode));
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as StoredCartLine[];
-    return Array.isArray(parsed) ? parsed : [];
+    if (!raw) return { lines: [] };
+    const parsed = JSON.parse(raw) as StoredCart | StoredCartLine[];
+    if (Array.isArray(parsed)) return { lines: parsed };
+    if (Array.isArray(parsed?.lines)) return parsed;
   } catch {
-    return [];
+    /* storage unavailable */
   }
+  return { lines: [] };
 }
 
 export function saveSession(tableCode: string, session: StoredSession | null): void {

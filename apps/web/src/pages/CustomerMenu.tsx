@@ -4,12 +4,16 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   api,
   formatMoney,
+  type OrderResponse,
   type PublicMenuResponse,
   type PublicMenuItem,
   type TableResponse,
 } from "../lib/api";
 import { SOCKET_EVENTS, getSocket } from "../lib/socket";
-import { saveSession, loadSession, loadCart, saveCart, type StoredCartLine } from "../lib/session";
+import {
+  saveSession, loadSession, loadCart, saveCart,
+  type PendingCheckout, type StoredCartLine, type StoredSession,
+} from "../lib/session";
 import { haptic, HAPTIC_SUCCESS } from "../lib/haptics";
 import { MenuHeader, type MenuStatus } from "../components/customer/MenuHeader";
 import { CategoryTabs } from "../components/customer/CategoryTabs";
@@ -72,8 +76,12 @@ function TableProblem({ message, retry }: { message: string; retry: () => void }
 
 export function CustomerMenu() {
   const { tableCode = "" } = useParams();
+  return <TableMenu key={tableCode} tableCode={tableCode} />;
+}
+
+function TableMenu({ tableCode }: { tableCode: string }) {
   const queryClient = useQueryClient();
-  const [cart, setCart] = useState<StoredCartLine[]>(() => loadCart(tableCode));
+  const [{ lines: cart, checkout }, setStoredCart] = useState(() => loadCart(tableCode));
   const [menuSearch, setMenuSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [customizing, setCustomizing] = useState<PublicMenuItem | null>(null);
@@ -81,8 +89,6 @@ export function CustomerMenu() {
   const [orderError, setOrderError] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
-  // Kept across retries so a double tap or flaky network still creates one order.
-  const pendingKeyRef = useRef<string | null>(null);
 
   function showToast(text: string, tone: ToastTone = "success") {
     setToast({ id: Date.now(), text, tone });
@@ -108,16 +114,6 @@ export function CustomerMenu() {
     // Legacy PENDING sessions still flip to ACTIVE after a waiter confirms.
     refetchInterval: (query) => (query.state.data?.session?.status === "PENDING" ? 5000 : false),
   });
-
-  useEffect(() => {
-    saveCart(tableCode, cart);
-  }, [cart, tableCode]);
-
-  // A different cart means a different order body, so the previous idempotency
-  // key must not be reused (the server would replay the old order).
-  useEffect(() => {
-    pendingKeyRef.current = null;
-  }, [cart]);
 
   // Keep the session token for the tracking screen. Never erase a stored token
   // just because the table has no active session — that token still authorises
@@ -197,16 +193,25 @@ export function CustomerMenu() {
   const itemCount = cart.reduce((sum, line) => sum + line.quantity, 0);
   const subtotal = cart.reduce((sum, line) => sum + line.unitPriceMinor * line.quantity, 0);
 
+  function editCart(lines: StoredCartLine[]) {
+    if (cartLocked) return false;
+    const saved = loadCart(tableCode);
+    if (saved.checkout) {
+      setStoredCart(saved);
+      setCartOpen(true);
+      return false;
+    }
+    const next = { lines };
+    saveCart(tableCode, next);
+    setStoredCart(next);
+    return true;
+  }
+
   function addLine(line: StoredCartLine) {
-    setCart((previous) => {
-      const existing = previous.find((entry) => entry.key === line.key);
-      if (existing) {
-        return previous.map((entry) =>
-          entry.key === line.key ? { ...entry, quantity: entry.quantity + line.quantity } : entry
-        );
-      }
-      return [...previous, line];
-    });
+    const lines = cart.some((entry) => entry.key === line.key)
+      ? cart.map((entry) => entry.key === line.key ? { ...entry, quantity: entry.quantity + line.quantity } : entry)
+      : [...cart, line];
+    if (!editCart(lines)) return;
     haptic();
     showToast(`${line.name} added`, "success");
   }
@@ -224,12 +229,10 @@ export function CustomerMenu() {
   }
 
   function changeQuantity(key: string, delta: number) {
-    setCart((previous) =>
-      previous
-        .map((line) => (line.key === key ? { ...line, quantity: line.quantity + delta } : line))
-        .filter((line) => line.quantity > 0)
-    );
-    haptic(8);
+    const lines = cart
+      .map((line) => (line.key === key ? { ...line, quantity: line.quantity + delta } : line))
+      .filter((line) => line.quantity > 0);
+    if (editCart(lines)) haptic(8);
   }
 
   function selectCategory(id: string) {
@@ -241,43 +244,92 @@ export function CustomerMenu() {
    * Open or join the table's session at the moment of the first order. A second
    * phone at the same table receives the same session and token.
    */
-  async function ensureSessionToken(): Promise<string> {
-    if (tableInfo?.sessionToken) return tableInfo.sessionToken;
+  async function ensureSession(): Promise<StoredSession> {
+    if (sessionToken && trackedSessionId) return { token: sessionToken, sessionId: trackedSessionId };
     const fresh = await api.post<TableResponse>(`/public/tables/${tableCode}/session`, {});
     queryClient.setQueryData(["table", tableCode], fresh);
     if (fresh.sessionToken && fresh.session) {
-      saveSession(tableCode, { token: fresh.sessionToken, sessionId: fresh.session.id });
+      const session = { token: fresh.sessionToken, sessionId: fresh.session.id };
+      saveSession(tableCode, session);
+      return session;
     }
-    if (!fresh.sessionToken) {
-      throw new Error(
-        fresh.session?.status === "BILL_REQUESTED" || fresh.session?.status === "PAYMENT_PENDING"
-          ? "The bill has been requested for this table. Please ask a team member if you would like to order more."
-          : "Ordering is currently unavailable for this table. Please ask a team member for help."
-      );
+    throw new Error(
+      fresh.session?.status === "BILL_REQUESTED" || fresh.session?.status === "PAYMENT_PENDING"
+        ? "The bill has been requested for this table. Please ask a team member if you would like to order more."
+        : "Ordering is currently unavailable for this table. Please ask a team member for help."
+    );
+  }
+
+  function finishCheckout(attempt: PendingCheckout, lines: StoredCartLine[]) {
+    const next = { lines };
+    if (loadCart(tableCode).checkout?.payload.idempotencyKey === attempt.payload.idempotencyKey) {
+      saveCart(tableCode, next);
     }
-    return fresh.sessionToken;
+    setStoredCart(next);
+  }
+
+  async function submitCheckout(attempt: PendingCheckout): Promise<void> {
+    try {
+      const response = await api.post<OrderResponse>("/public/orders", attempt.payload, attempt.session.token);
+      if (!response?.order?.id) throw new Error("The order could not be confirmed. Please retry.");
+    } catch (error) {
+      const { status, code } = error as Error & { status?: number; code?: string };
+      // The API checks for a committed order before rejecting its session or items.
+      // Network failures, throttling and server errors leave the outcome unknown.
+      if (code && (status === 404 || status === 422 || (status === 409 && code !== "DUPLICATE"))) {
+        finishCheckout(attempt, cart);
+      }
+      throw error;
+    }
   }
 
   const orderMutation = useMutation({
-    mutationFn: async (payload: unknown) => {
-      const token = await ensureSessionToken();
-      try {
-        return await api.post("/public/orders", payload, token);
-      } catch (error) {
-        // A resumed tab can hold a token for an old session. Re-resolve the QR
-        // once and retry with the same payload (and idempotency key).
-        if ((error as Error & { status?: number }).status === 401) {
-          const fresh = await api.get<TableResponse>(`/public/tables/${tableCode}`);
-          queryClient.setQueryData(["table", tableCode], fresh);
-          if (fresh.sessionToken) return api.post("/public/orders", payload, fresh.sessionToken);
+    mutationFn: async () => {
+      let attempt = checkout;
+      if (!attempt) {
+        const session = await ensureSession();
+        const saved = loadCart(tableCode);
+        if (saved.checkout) {
+          setStoredCart(saved);
+          throw new Error("An order is awaiting confirmation. Review it and retry.");
         }
-        throw error;
+        attempt = {
+          session,
+          payload: {
+            idempotencyKey: newIdempotencyKey(),
+            items: cart.map(({ menuItemId, variantId, addonIds, quantity, specialInstructions }) => ({
+              menuItemId, variantId, addonIds, quantity, specialInstructions,
+            })),
+          },
+        };
+        const pending = { lines: cart, checkout: attempt };
+        if (!saveCart(tableCode, pending)) {
+          throw new Error("This browser could not save your checkout. Please ask a team member for help.");
+        }
+        setStoredCart(pending);
       }
+
+      try {
+        await submitCheckout(attempt);
+      } catch (error) {
+        if ((error as Error & { status?: number }).status !== 401) throw error;
+        const fresh = await api.get<TableResponse>(`/public/tables/${tableCode}`);
+        queryClient.setQueryData(["table", tableCode], fresh);
+        if (!fresh.sessionToken || fresh.session?.id !== attempt.session.sessionId) {
+          finishCheckout(attempt, []);
+          throw new Error("We could not confirm the previous visit’s order. Please check with a team member.");
+        }
+        const renewed = { ...attempt, session: { ...attempt.session, token: fresh.sessionToken } };
+        const pending = { lines: cart, checkout: renewed };
+        if (loadCart(tableCode).checkout?.payload.idempotencyKey === attempt.payload.idempotencyKey) {
+          saveCart(tableCode, pending);
+        }
+        setStoredCart(pending);
+        await submitCheckout(renewed);
+      }
+      finishCheckout(attempt, []);
     },
     onSuccess: () => {
-      pendingKeyRef.current = null;
-      setCart([]);
-      saveCart(tableCode, []);
       setOrderError(null);
       setCartOpen(false);
       haptic(HAPTIC_SUCCESS);
@@ -292,22 +344,12 @@ export function CustomerMenu() {
       }
     },
   });
+  const cartLocked = !!checkout || orderMutation.isPending;
 
   function placeOrder() {
     if (!cart.length || orderMutation.isPending) return;
     setOrderError(null);
-    const idempotencyKey = pendingKeyRef.current ?? newIdempotencyKey();
-    pendingKeyRef.current = idempotencyKey;
-    orderMutation.mutate({
-      idempotencyKey,
-      items: cart.map((line) => ({
-        menuItemId: line.menuItemId,
-        variantId: line.variantId,
-        addonIds: line.addonIds,
-        quantity: line.quantity,
-        specialInstructions: line.specialInstructions,
-      })),
-    });
+    orderMutation.mutate();
   }
 
   const tableStatus = ((): MenuStatus | null => {
@@ -406,7 +448,7 @@ export function CustomerMenu() {
             </h2>
             <div className="grid gap-3">
               {category.items.map((item) => (
-                <MenuItemCard key={item.id} item={item} onAdd={addSimpleItem} onCustomize={setCustomizing} />
+                <MenuItemCard key={item.id} item={item} onAdd={addSimpleItem} onCustomize={setCustomizing} cartLocked={cartLocked} />
               ))}
             </div>
           </section>
@@ -442,8 +484,9 @@ export function CustomerMenu() {
         onQuantity={changeQuantity}
         onPlaceOrder={placeOrder}
         placing={orderMutation.isPending}
+        awaitingConfirmation={!!checkout}
         error={orderError}
-        canOrder={canBrowseOrder}
+        canOrder={canBrowseOrder || !!checkout}
       />
 
       <ItemSheet

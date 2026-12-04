@@ -1,66 +1,79 @@
 import { prisma } from "../lib/prisma.js";
 import { ConflictError, NotFoundError } from "../lib/errors.js";
-import { sumMinor } from "../lib/money.js";
+import { applyBps, computeRounding } from "../lib/money.js";
 import { getSettings } from "./menuService.js";
+import { lockSessionAndTable, ordersWithoutPaidBill, unresolvedItems } from "./sessionService.js";
 
-async function generateBillNumber(tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0]) {
+const billDetails = { lineItems: true, payments: true } as const;
+type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
+async function generateBillNumber(tx: Tx) {
   const rows = await tx.$queryRaw<Array<{ seq: bigint }>>`SELECT nextval('cafe_bill_number_seq') AS seq`;
   const seq = String(rows[0]?.seq ?? 0).padStart(6, "0");
   return `BILL-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${seq}`;
 }
 
-// Build an immutable billing snapshot from all non-cancelled orders in the session.
+async function assertBillItemsServed(tx: Tx, lines: Array<{ orderId: string }>) {
+  const servedCount = await tx.orderItem.count({
+    where: { orderId: { in: [...new Set(lines.map((line) => line.orderId))] }, status: "SERVED" },
+  });
+  if (servedCount !== lines.length) {
+    throw new ConflictError("This bill contains dishes that were cancelled. Ask an administrator to reconcile it.", "BILL_ITEMS_CHANGED");
+  }
+}
+
+// Build an immutable snapshot of the served orders that still need billing.
 export async function generateBill(sessionId: string, actor: { id: string }) {
   return prisma.$transaction(async (tx) => {
-    const session = await tx.diningSession.findUnique({
-      where: { id: sessionId },
-      include: {
-        orders: { where: { status: { notIn: ["CANCELLED"] } }, include: { items: true } },
-      },
-    });
+    await lockSessionAndTable(tx, sessionId);
+    const session = await tx.diningSession.findUnique({ where: { id: sessionId } });
     if (!session) throw new NotFoundError("Session not found");
+    if (session.status === "CLOSED") throw new ConflictError("This dining session is closed", "SESSION_CLOSED");
+
+    const unresolved = await tx.orderItem.findFirst({
+      where: { order: { sessionId }, ...unresolvedItems() },
+      select: { id: true },
+    });
+    if (unresolved) {
+      throw new ConflictError("Serve or cancel all dishes before generating the bill", "UNRESOLVED_ORDERS");
+    }
 
     const existingOpen = await tx.bill.findFirst({
       where: { sessionId, status: { in: ["OPEN", "PARTIAL"] } },
+      orderBy: { createdAt: "desc" },
+      include: billDetails,
     });
     if (existingOpen) {
-      return tx.bill.findUnique({
-        where: { id: existingOpen.id },
-        include: { lineItems: true, payments: true },
+      await assertBillItemsServed(tx, existingOpen.lineItems);
+      if (existingOpen.totalMinor !== 0) return existingOpen;
+      // Older versions left rounded-to-zero bills open even though no payment was due.
+      await tx.bill.updateMany({
+        where: { id: existingOpen.id, status: { in: ["OPEN", "PARTIAL"] }, totalMinor: 0 },
+        data: { status: "PAID" },
       });
+      return tx.bill.findUniqueOrThrow({ where: { id: existingOpen.id }, include: billDetails });
     }
 
-    if (!session.orders.length) throw new ConflictError("No billable orders in session", "EMPTY_SESSION");
-
-    const settings = await getSettings();
-    let subtotal = 0;
-    const lines: Array<{
-      orderId: string;
-      nameSnapshot: string;
-      quantity: number;
-      unitPriceMinor: number;
-      lineTotalMinor: number;
-    }> = [];
-
-    for (const order of session.orders) {
-      for (const item of order.items) {
-        // Cancelled line items are never billed.
-        if (item.status === "CANCELLED") continue;
-        subtotal += item.lineTotalMinor;
-        lines.push({
-          orderId: order.id,
-          nameSnapshot: item.nameSnapshot,
-          quantity: item.quantity,
-          unitPriceMinor: item.unitPriceMinor,
-          lineTotalMinor: item.lineTotalMinor,
-        });
-      }
+    const items = await tx.orderItem.findMany({
+      where: { order: { sessionId, ...ordersWithoutPaidBill() }, status: "SERVED" },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    });
+    if (!items.length) {
+      const paid = await tx.bill.findFirst({
+        where: { sessionId, status: "PAID" },
+        orderBy: { createdAt: "desc" },
+        include: billDetails,
+      });
+      if (paid) return paid;
+      throw new ConflictError("No billable orders in session", "EMPTY_SESSION");
     }
 
-    const taxMinor = Math.round((subtotal * settings.taxRateBps) / 10000);
-    const serviceChargeMinor = Math.round((subtotal * settings.serviceChargeBps) / 10000);
-    const preRounding = sumMinor([subtotal, taxMinor, serviceChargeMinor]);
-    const roundingMinor = settings.roundingEnabled ? Math.round(preRounding / 100) * 100 - preRounding : 0;
+    const settings = await getSettings(tx);
+    const subtotal = items.reduce((sum, item) => sum + item.lineTotalMinor, 0);
+    const taxMinor = applyBps(subtotal, settings.taxRateBps);
+    const serviceChargeMinor = applyBps(subtotal, settings.serviceChargeBps);
+    const preRounding = subtotal + taxMinor + serviceChargeMinor;
+    const roundingMinor = computeRounding(preRounding, settings.roundingEnabled);
     const totalMinor = preRounding + roundingMinor;
 
     const billNumber = await generateBillNumber(tx);
@@ -69,7 +82,7 @@ export async function generateBill(sessionId: string, actor: { id: string }) {
         billNumber,
         sessionId,
         tableId: session.tableId,
-        status: "OPEN",
+        status: totalMinor === 0 ? "PAID" : "OPEN",
         subtotalMinor: subtotal,
         taxMinor,
         serviceChargeMinor,
@@ -77,9 +90,13 @@ export async function generateBill(sessionId: string, actor: { id: string }) {
         roundingMinor,
         totalMinor,
         currency: settings.currency,
-        lineItems: { create: lines.map((l) => ({ ...l, currency: settings.currency })) },
+        lineItems: {
+          create: items.map(({ orderId, nameSnapshot, quantity, unitPriceMinor, lineTotalMinor }) => ({
+            orderId, nameSnapshot, quantity, unitPriceMinor, lineTotalMinor, currency: settings.currency,
+          })),
+        },
       },
-      include: { lineItems: true, payments: true },
+      include: billDetails,
     });
 
     await tx.diningSession.update({ where: { id: sessionId }, data: { status: "PAYMENT_PENDING" } });
@@ -108,11 +125,12 @@ export async function getSessionBillView(sessionId: string) {
     prisma.diningSession.findUnique({
       where: { id: sessionId },
       include: {
-        orders: { include: { items: true } },
+        orders: { where: ordersWithoutPaidBill(), include: { items: { where: { status: { not: "CANCELLED" } } } } },
         bills: {
+          where: { status: { not: "VOID" } },
           orderBy: { createdAt: "desc" },
           take: 1,
-          include: { lineItems: true, payments: true },
+          include: billDetails,
         },
       },
     }),
@@ -121,7 +139,7 @@ export async function getSessionBillView(sessionId: string) {
   if (!session) throw new NotFoundError("Session not found");
 
   const bill = session.bills[0] ?? null;
-  if (bill) {
+  if (bill && (bill.status !== "PAID" || !session.orders.some((order) => order.items.length))) {
     const paidMinor = bill.payments
       .filter((p) => p.status === "COMPLETED")
       .reduce((sum, p) => sum + p.amountMinor, 0);
@@ -144,7 +162,6 @@ export async function getSessionBillView(sessionId: string) {
   }> = [];
   for (const order of session.orders) {
     for (const item of order.items) {
-      if (item.status === "CANCELLED") continue;
       subtotal += item.lineTotalMinor;
       lineItems.push({
         id: item.id,
@@ -155,10 +172,10 @@ export async function getSessionBillView(sessionId: string) {
       });
     }
   }
-  const taxMinor = Math.round((subtotal * settings.taxRateBps) / 10000);
-  const serviceChargeMinor = Math.round((subtotal * settings.serviceChargeBps) / 10000);
+  const taxMinor = applyBps(subtotal, settings.taxRateBps);
+  const serviceChargeMinor = applyBps(subtotal, settings.serviceChargeBps);
   const preRounding = subtotal + taxMinor + serviceChargeMinor;
-  const roundingMinor = settings.roundingEnabled ? Math.round(preRounding / 100) * 100 - preRounding : 0;
+  const roundingMinor = computeRounding(preRounding, settings.roundingEnabled);
   const totalMinor = preRounding + roundingMinor;
 
   return {
@@ -189,17 +206,21 @@ export async function recordPayment(
   actor: { id: string }
 ) {
   return prisma.$transaction(async (tx) => {
-    const bill = await tx.bill.findUnique({
-      where: { id: input.billId },
-      include: { payments: true },
-    });
-    if (!bill) throw new NotFoundError("Bill not found");
-    if (bill.status === "PAID") throw new ConflictError("Bill already paid", "ALREADY_PAID");
-
     // Lock the bill row to serialize concurrent payments.
     await tx.$queryRaw`SELECT id FROM "Bill" WHERE id = ${input.billId}::uuid FOR UPDATE`;
-    const fresh = await tx.bill.findUnique({ where: { id: input.billId }, include: { payments: true } });
+    const fresh = await tx.bill.findUnique({ where: { id: input.billId }, include: billDetails });
     if (!fresh) throw new NotFoundError("Bill not found");
+    if (fresh.status === "PAID") throw new ConflictError("Bill already paid", "ALREADY_PAID");
+    if (fresh.status === "VOID") throw new ConflictError("Bill is void", "BILL_VOID");
+
+    const unresolved = await tx.orderItem.findFirst({
+      where: { order: { sessionId: fresh.sessionId }, ...unresolvedItems() },
+      select: { id: true },
+    });
+    if (unresolved) {
+      throw new ConflictError("Serve or cancel all dishes before recording payment", "UNRESOLVED_ORDERS");
+    }
+    await assertBillItemsServed(tx, fresh.lineItems);
 
     const paidSoFar = fresh.payments
       .filter((p) => p.status === "COMPLETED")

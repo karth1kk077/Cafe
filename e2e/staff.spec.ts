@@ -205,14 +205,15 @@ test.describe("staff surfaces", () => {
     await tableCard.click();
     await expect(sheet).toBeVisible();
     await sheet.getByRole("button", { name: "Generate bill" }).click();
-    await page.keyboard.press("Escape");
-    await tableCard.click();
-    await expect(sheet.getByText("Total", { exact: true })).toBeVisible();
-    await expect(sheet.getByText(fixture.itemName)).toBeVisible();
+    const bill = sheet.locator(".card").filter({ has: page.getByText("Bill", { exact: true }) });
+    await expect(bill.getByText("Total", { exact: true })).toBeVisible();
+    await expect(bill.getByText(fixture.itemName)).toBeVisible();
 
     await sheet.getByRole("button", { name: "Close session" }).click();
     await expect(sheet.getByRole("alert")).toContainText("Cannot close session while an unpaid bill exists");
     await sheet.getByRole("button", { name: "Cash", exact: true }).click();
+    await expect(bill).toBeHidden();
+    await expect(sheet).toBeVisible();
     await expect
       .poll(async () => (await prisma.bill.findFirstOrThrow({ where: { tableId: fixture.tableId } })).status)
       .toBe("PAID");

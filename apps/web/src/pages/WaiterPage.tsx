@@ -79,7 +79,7 @@ function minutesSince(iso?: string | null) {
 export function WaiterPage() {
   const queryClient = useQueryClient();
   const { user, logout } = useAuth();
-  const [selected, setSelected] = useState<Table | null>(null);
+  const [selectedTableId, setSelectedTableId] = useState<string | null>(null);
   const [payAmount, setPayAmount] = useState("");
   // Surfaced in the table sheet: without this, a rejected action (e.g. closing
   // with an unpaid bill) looked like the button simply did nothing.
@@ -90,6 +90,8 @@ export function WaiterPage() {
     queryKey: ["tables"],
     queryFn: () => api.get("/staff/tables"),
   });
+  const tables = data?.tables ?? [];
+  const selected = tables.find((table) => table.id === selectedTableId);
 
   const { data: ready, refetch: refetchReady } = useQuery<{ items: ReadyItem[] }>({
     queryKey: ["ready-items"],
@@ -159,16 +161,16 @@ export function WaiterPage() {
   // The table sheet is a dialog: Escape and a scrim tap close it, matching the
   // customer-side sheets.
   useEffect(() => {
-    if (!selected) return;
+    if (!selectedTableId) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setSelected(null);
+        setSelectedTableId(null);
         setActionError("");
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selected]);
+  }, [selectedTableId]);
 
   const openSession = useMutation({
     mutationFn: (tableId: string) => api.post(`/staff/tables/${tableId}/sessions`),
@@ -184,7 +186,7 @@ export function WaiterPage() {
 
   const closeSession = useMutation({
     mutationFn: (sessionId: string) => api.post(`/staff/sessions/${sessionId}/close`, {}),
-    onSuccess: () => { setActionError(""); refetch(); setSelected(null); },
+    onSuccess: () => { setActionError(""); refetch(); setSelectedTableId(null); },
     onError: (e: Error) => { setActionError(e.message); refetch(); },
   });
 
@@ -217,7 +219,7 @@ export function WaiterPage() {
   // The waiter's job: collect READY dishes and mark each one SERVED.
   const serveItem = useMutation({
     mutationFn: (itemId: string) => api.patch(`/staff/order-items/${itemId}/status`, { status: "SERVED" }),
-    onSuccess: () => { refetch(); refetchReady(); setSelected(null); },
+    onSuccess: () => { refetch(); refetchReady(); setSelectedTableId(null); },
     onError: (e: Error) => alert(e.message),
   });
 
@@ -228,7 +230,6 @@ export function WaiterPage() {
     onError: (e: Error) => alert(e.message),
   });
 
-  const tables = data?.tables ?? [];
   const billRequested = tables.filter((t) => t.status === "BILL_REQUESTED");
   const active = assistance?.requests ?? [];
   const readyItems = ready?.items ?? [];
@@ -392,7 +393,7 @@ export function WaiterPage() {
                   className={`card card-interactive p-3.5 ${
                     t.status === "BILL_REQUESTED" ? "border-amber-ink/50" : ""
                   }`}
-                  onClick={() => setSelected(t)}
+                  onClick={() => setSelectedTableId(t.id)}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="display min-w-0 truncate text-lg font-bold leading-none">T{t.number}</div>
@@ -428,7 +429,7 @@ export function WaiterPage() {
         <div
           className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 backdrop-blur-[2px] sm:items-center"
           onClick={() => {
-            setSelected(null);
+            setSelectedTableId(null);
             setActionError("");
           }}
         >
@@ -450,7 +451,7 @@ export function WaiterPage() {
                 className="btn btn-ghost btn-icon shrink-0"
                 aria-label="Close table details"
                 onClick={() => {
-                  setSelected(null);
+                  setSelectedTableId(null);
                   setActionError("");
                 }}
               >

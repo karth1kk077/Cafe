@@ -22,6 +22,28 @@ export const SELF_SERVICE_EMAIL = "system+self-service@cafe.local";
 
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
+// Writers that change both rows acquire the table before the session.
+// The table lock still allows order inserts to check their table foreign key.
+export async function lockSessionAndTable(tx: Tx, sessionId: string) {
+  await tx.$queryRaw`
+    SELECT t.id FROM "CafeTable" t
+    JOIN "DiningSession" s ON s."tableId" = t.id
+    WHERE s.id = ${sessionId}::uuid
+    FOR NO KEY UPDATE OF t
+  `;
+  await tx.$queryRaw`SELECT id FROM "DiningSession" WHERE id = ${sessionId}::uuid FOR UPDATE`;
+}
+
+const unsettledItemStatuses = ["QUEUED", "PREPARING", "READY"] as const;
+
+export function unresolvedItems() {
+  return { status: { in: [...unsettledItemStatuses] } };
+}
+
+export function ordersWithoutPaidBill() {
+  return { billItems: { none: { bill: { status: "PAID" as const } } } };
+}
+
 async function ensureSelfServiceUser(tx: Tx): Promise<string> {
   const existing = await tx.user.findUnique({
     where: { email: SELF_SERVICE_EMAIL },
@@ -55,10 +77,9 @@ export interface Actor {
  */
 export async function requestSession(tableId: string) {
   return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "CafeTable" WHERE id = ${tableId}::uuid FOR NO KEY UPDATE`;
     const table = await tx.cafeTable.findUnique({ where: { id: tableId } });
     if (!table || !table.isActive) throw new NotFoundError("Table not found");
-
-    await tx.$queryRaw`SELECT id FROM "CafeTable" WHERE id = ${tableId}::uuid FOR UPDATE`;
 
     const existing = await tx.diningSession.findFirst({
       where: { tableId, status: { in: ACTIVE_STATUSES } },
@@ -86,6 +107,7 @@ export async function requestSession(tableId: string) {
 /** Waiter confirmation of a customer-requested PENDING session. */
 export async function confirmSession(sessionId: string, actor: Actor) {
   return prisma.$transaction(async (tx) => {
+    await lockSessionAndTable(tx, sessionId);
     const session = await tx.diningSession.findUnique({ where: { id: sessionId } });
     if (!session) throw new NotFoundError("Session not found");
     if (session.status === "CLOSED") throw new ConflictError("Session is closed", "SESSION_CLOSED");
@@ -111,10 +133,9 @@ export async function confirmSession(sessionId: string, actor: Actor) {
 
 export async function openSession(tableId: string, actor: Actor) {
   return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "CafeTable" WHERE id = ${tableId}::uuid FOR NO KEY UPDATE`;
     const table = await tx.cafeTable.findUnique({ where: { id: tableId } });
     if (!table || !table.isActive) throw new NotFoundError("Table not found");
-
-    await tx.$queryRaw`SELECT id FROM "CafeTable" WHERE id = ${tableId}::uuid FOR UPDATE`;
 
     const existing = await tx.diningSession.findFirst({
       where: { tableId, status: { in: ACTIVE_STATUSES } },
@@ -150,10 +171,9 @@ export async function openSession(tableId: string, actor: Actor) {
  */
 export async function openCustomerSession(tableId: string) {
   return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "CafeTable" WHERE id = ${tableId}::uuid FOR NO KEY UPDATE`;
     const table = await tx.cafeTable.findUnique({ where: { id: tableId } });
     if (!table || !table.isActive) throw new NotFoundError("Table not found");
-
-    await tx.$queryRaw`SELECT id FROM "CafeTable" WHERE id = ${tableId}::uuid FOR UPDATE`;
 
     const existing = await tx.diningSession.findFirst({
       where: { tableId, status: { in: ACTIVE_STATUSES } },
@@ -230,12 +250,8 @@ export async function closeIdleCustomerSessions(now = new Date()): Promise<numbe
   let closed = 0;
   for (const candidate of candidates) {
     const didClose = await prisma.$transaction(async (tx) => {
-      const rows = await tx.$queryRaw<Array<{ id: string; status: string; openedAt: Date }>>`
-        SELECT id, status, "openedAt" FROM "DiningSession"
-        WHERE id = ${candidate.id}::uuid
-        FOR UPDATE
-      `;
-      const session = rows[0];
+      await lockSessionAndTable(tx, candidate.id);
+      const session = await tx.diningSession.findUnique({ where: { id: candidate.id } });
       if (!session || session.status !== "ACTIVE") return false;
       if (new Date(session.openedAt) >= cutoff) return false;
       const orderCount = await tx.order.count({ where: { sessionId: candidate.id } });
@@ -264,9 +280,11 @@ export async function closeIdleCustomerSessions(now = new Date()): Promise<numbe
 
 export async function requestBill(sessionId: string) {
   return prisma.$transaction(async (tx) => {
+    await lockSessionAndTable(tx, sessionId);
     const session = await tx.diningSession.findUnique({ where: { id: sessionId } });
     if (!session) throw new NotFoundError("Session not found");
     if (session.status === "CLOSED") throw new SessionClosedError();
+    if (session.status === "BILL_REQUESTED" || session.status === "PAYMENT_PENDING") return session;
     const updated = await tx.diningSession.update({
       where: { id: sessionId },
       data: { status: "BILL_REQUESTED" },
@@ -278,6 +296,7 @@ export async function requestBill(sessionId: string) {
 
 export async function closeSession(sessionId: string, actor: Actor, reason?: string) {
   return prisma.$transaction(async (tx) => {
+    await lockSessionAndTable(tx, sessionId);
     const session = await tx.diningSession.findUnique({
       where: { id: sessionId },
       include: { bills: true },
@@ -293,14 +312,22 @@ export async function closeSession(sessionId: string, actor: Actor, reason?: str
       );
     }
 
-    const activeOrders = await tx.order.count({
-      where: { sessionId, status: { in: ["RECEIVED", "IN_PROGRESS", "PARTIALLY_READY", "READY"] } },
+    const activeItems = await tx.orderItem.count({
+      where: { order: { sessionId }, ...unresolvedItems() },
     });
-    if (activeOrders > 0) {
+    if (activeItems > 0) {
       throw new ConflictError(
         "Cannot close session with unresolved orders",
         "UNRESOLVED_ORDERS"
       );
+    }
+
+    const unbilledOrder = await tx.order.findFirst({
+      where: { sessionId, ...ordersWithoutPaidBill(), items: { some: { status: "SERVED" } } },
+      select: { id: true },
+    });
+    if (unbilledOrder) {
+      throw new ConflictError("Generate and settle the bill before closing the session", "UNBILLED_ORDERS");
     }
 
     const updated = await tx.diningSession.update({
@@ -323,6 +350,7 @@ export async function closeSession(sessionId: string, actor: Actor, reason?: str
 
 export async function reopenSession(sessionId: string, actor: Actor, reason: string) {
   return prisma.$transaction(async (tx) => {
+    await lockSessionAndTable(tx, sessionId);
     const session = await tx.diningSession.findUnique({ where: { id: sessionId } });
     if (!session) throw new NotFoundError("Session not found");
     if (session.status !== "CLOSED") throw new ConflictError("Only a closed session can be reopened");
