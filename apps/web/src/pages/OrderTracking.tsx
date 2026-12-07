@@ -10,6 +10,7 @@ import {
 } from "../lib/api";
 import { SOCKET_EVENTS, getSocket } from "../lib/socket";
 import { loadSession } from "../lib/session";
+import { tableLabel } from "../lib/tableLabels";
 import { haptic, HAPTIC_SUCCESS } from "../lib/haptics";
 import { BillCard } from "../components/customer/BillCard";
 import { OrderCard } from "../components/customer/OrderCard";
@@ -244,7 +245,7 @@ function VisitTracking({ tableCode, visitId }: { tableCode: string; visitId: str
         </button>
         <div className="col-start-2 row-start-1 text-center">
           <h1 className="display text-xl font-bold uppercase leading-tight tracking-[0.18em]">Your order</h1>
-          {visit && <p className="mt-1 text-xs font-semibold text-muted">Table {visit.session.table.number}</p>}
+          {visit && <p className="mt-1 text-xs font-semibold text-muted">{tableLabel(visit.session.table.number)}</p>}
         </div>
         <Link to={`/t/${tableCode}`} className="btn btn-ghost col-start-3 row-start-1 justify-self-end !gap-1.5 !px-2.5 text-xs">
           <MenuBookIcon size={16} />

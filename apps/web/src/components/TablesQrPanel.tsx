@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import QRCode from "qrcode";
 import { api } from "../lib/api";
+import { compareTableNumbers, tableLabel } from "../lib/tableLabels";
 import {
   AlertIcon,
   CheckIcon,
@@ -63,7 +64,7 @@ function downloadSvg(url: string, filename: string) {
 }
 
 function fileNameFor(table: AdminTable, ext: string): string {
-  return `table-${table.number.replace(/[^a-z0-9]+/gi, "-")}.${ext}`;
+  return `${tableLabel(table.number).toLowerCase().replace(/[^a-z0-9]+/g, "-")}.${ext}`;
 }
 
 function isLocalhostHost(host: string): boolean {
@@ -151,7 +152,7 @@ function PrintSheet({
   return (
     <div className="hidden print:block text-center text-black p-10">
       {cafeName ? <div className="text-sm uppercase tracking-widest">{cafeName}</div> : null}
-      <div className="text-4xl font-bold mt-2">Table {table.number}</div>
+      <div className="text-4xl font-bold mt-2">{tableLabel(table.number)}</div>
       {png ? (
         <img
           src={png}
@@ -259,7 +260,7 @@ function PrintAllSheet({
                     color: "#7a6a5d",
                   }}
                 >
-                  Table {table.number}
+                  {tableLabel(table.number)}
                 </div>
                 <div style={{ fontSize: "18pt", fontWeight: 700, lineHeight: 1.1, marginTop: "1mm" }}>
                   Scan to order
@@ -338,7 +339,7 @@ export function TablesQrPanel() {
     queryFn: () => api.get("/staff/admin/settings"),
   });
 
-  const tables = useMemo(() => tablesQuery.data?.tables ?? [], [tablesQuery.data]);
+  const tables = useMemo(() => tablesQuery.data?.tables.slice().sort(compareTableNumbers) ?? [], [tablesQuery.data]);
   // Derived from the list so a refetch (edit, rotate) updates open panels too.
   const preview = previewId ? (tables.find((t) => t.id === previewId) ?? null) : null;
   const printTable = printId ? (tables.find((t) => t.id === printId) ?? null) : null;
@@ -632,7 +633,7 @@ export function TablesQrPanel() {
                 <div className="p-3 flex flex-wrap gap-3 justify-between items-center">
                   <div className="min-w-0">
                     <div className="font-semibold flex flex-wrap items-center gap-2">
-                      Table {t.number}
+                      {tableLabel(t.number)}
                       <span className="badge bg-cream text-espresso">{t.status}</span>
                       <span
                         className={
@@ -756,7 +757,7 @@ export function TablesQrPanel() {
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cream-deep text-espresso">
                   <QrCodeIcon size={16} />
                 </span>
-                <span className="truncate">QR code · Table {preview.number}</span>
+                <span className="truncate">QR code · {tableLabel(preview.number)}</span>
               </div>
               <button
                 className="btn btn-ghost btn-icon shrink-0"
@@ -781,7 +782,7 @@ export function TablesQrPanel() {
                 )}
               </div>
               <div className="space-y-2 text-sm min-w-0">
-                <div className="text-2xl font-bold">Table {preview.number}</div>
+                <div className="text-2xl font-bold">{tableLabel(preview.number)}</div>
                 <div className="text-muted">
                   {preview.seats} seats · {preview.isActive ? "Active" : "Inactive"} ·{" "}
                   {preview.status}

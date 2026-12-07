@@ -179,7 +179,7 @@ test.describe("staff surfaces", () => {
     });
     await signIn(page, "waiter@cafe.local");
     await expect(page).toHaveURL(/\/waiter$/);
-    const tableCard = page.locator("button.card").filter({ hasText: `T${fixture.tableNumber}` });
+    const tableCard = page.locator("button.card").filter({ hasText: `Table ${fixture.tableNumber}` });
     await tableCard.click();
     const sheet = page.getByRole("dialog", { name: `Table ${fixture.tableNumber}` });
     await expect(sheet).toBeVisible();

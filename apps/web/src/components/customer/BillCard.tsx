@@ -1,4 +1,5 @@
 import { formatMoney, type CustomerBillResponse } from "../../lib/api";
+import { tableLabel } from "../../lib/tableLabels";
 
 /**
  * Itemised customer bill. Until the waiter generates the final snapshot this
@@ -16,7 +17,7 @@ export function BillCard({
     ? `upi://pay?pa=${encodeURIComponent(data.settings.upiId)}&pn=${encodeURIComponent(
         data.settings.cafeName
       )}&am=${(data.dueMinor / 100).toFixed(2)}&cu=${bill.currency}&tn=${encodeURIComponent(
-        `Table ${tableNumber} ${bill.billNumber ?? "Bill"}`
+        `${tableLabel(tableNumber)} ${bill.billNumber ?? "Bill"}`
       )}`
     : null;
 

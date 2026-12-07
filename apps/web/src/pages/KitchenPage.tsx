@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, formatMoney, type OrderItemStatus, type OrderStatus } from "../lib/api";
 import { SOCKET_EVENTS, getSocket } from "../lib/socket";
 import { useAuth } from "../lib/auth";
+import { tableLabel } from "../lib/tableLabels";
 import {
   BellIcon,
   BellOffIcon,
@@ -253,7 +254,7 @@ export function KitchenPage() {
             <div key={o.id} className="card p-4">
               <div className="flex justify-between items-start gap-2">
                 <div>
-                  <h2 className="display text-xl font-bold">Table {o.table.number}</h2>
+                  <h2 className="display text-xl font-bold">{tableLabel(o.table.number)}</h2>
                   <div className="text-xs text-muted">{o.orderNumber}</div>
                 </div>
                 <div className="text-right">

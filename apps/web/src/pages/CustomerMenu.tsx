@@ -16,6 +16,7 @@ import {
   type PendingCheckout, type StoredCartLine,
 } from "../lib/session";
 import { haptic, HAPTIC_SUCCESS } from "../lib/haptics";
+import { tableLabel } from "../lib/tableLabels";
 import { BistroMenu } from "../components/customer/BistroMenu";
 import { ItemSheet } from "../components/customer/ItemSheet";
 import { CartSheet } from "../components/customer/CartSheet";
@@ -318,7 +319,7 @@ function TableMenu({ tableCode }: { tableCode: string }) {
     <div className="h-dvh bg-white pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
       <div className="relative mx-auto h-full w-full max-w-[480px]" inert={cartOpen || !!customizing}>
         <div className="sr-only">
-          <span>Table {tableInfo?.table.number}</span>
+          <span>{tableLabel(tableInfo?.table.number ?? "")}</span>
           {tableStatus && <span role="status">{tableStatus}</span>}
         </div>
         <BistroMenu

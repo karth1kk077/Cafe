@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, formatMoney, type OrderItemStatus } from "../lib/api";
 import { SOCKET_EVENTS, getSocket } from "../lib/socket";
 import { useAuth } from "../lib/auth";
+import { compareTableNumbers, tableLabel } from "../lib/tableLabels";
 import {
   AlertIcon,
   BellIcon,
@@ -100,7 +101,7 @@ export function WaiterPage() {
     queryFn: () => api.get("/staff/tables"),
     refetchInterval: 15000,
   });
-  const tables = data?.tables ?? [];
+  const tables = data?.tables.slice().sort(compareTableNumbers) ?? [];
   const selected = tables.find((table) => table.id === selectedTableId);
 
   const activeVisitId = selected?.sessions[0]?.status === "ACTIVE" ? selected.sessions[0].id : undefined;
@@ -339,7 +340,7 @@ export function WaiterPage() {
             {billRequested.map((t) => (
               <div key={t.id} className="flex items-center gap-2 text-sm font-semibold text-amber-ink">
                 <ReceiptIcon size={16} className="shrink-0" />
-                <span>Bill requested — Table {t.number}</span>
+                <span>Bill requested — {tableLabel(t.number)}</span>
               </div>
             ))}
             {active.map((r) => (
@@ -347,7 +348,7 @@ export function WaiterPage() {
                 <span className="flex min-w-0 items-center gap-2">
                   <BellIcon size={16} className="shrink-0" />
                   <span className="truncate">
-                    Assistance — Table {r.table.number}
+                    Assistance — {tableLabel(r.table.number)}
                     {r.message ? ` · ${r.message}` : ""}
                   </span>
                 </span>
@@ -386,7 +387,7 @@ export function WaiterPage() {
                       <UtensilsIcon size={17} />
                     </span>
                     <div className="min-w-0">
-                      <div className="display truncate font-bold leading-tight">Table {group.tableNumber}</div>
+                      <div className="display truncate font-bold leading-tight">{tableLabel(group.tableNumber)}</div>
                       <div className="num truncate text-xs text-muted">{group.orderNumber}</div>
                     </div>
                   </div>
@@ -450,7 +451,7 @@ export function WaiterPage() {
                   onClick={() => setSelectedTableId(t.id)}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
-                    <div className="display min-w-0 truncate text-lg font-bold leading-tight">T{t.number}</div>
+                    <div className="display min-w-0 truncate text-lg font-bold leading-tight">{tableLabel(t.number)}</div>
                     <span
                       className={`badge shrink-0 ${
                         session?.status === "PENDING"
@@ -497,7 +498,7 @@ export function WaiterPage() {
             <div className="mb-3 flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 id="table-sheet-title" className="display truncate text-lg font-bold leading-tight">
-                  Table {selected.number}
+                  {tableLabel(selected.number)}
                 </h3>
                 <div className="mt-0.5 text-xs text-muted">Status: {selected.status}</div>
               </div>
