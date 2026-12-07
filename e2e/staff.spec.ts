@@ -173,6 +173,10 @@ test.describe("staff surfaces", () => {
   test("waiter opens a visit, shares its code, serves a dish, and closes a paid session", async ({ page, request }) => {
     test.setTimeout(120_000);
 
+    // A phone opening the Wi-Fi address over HTTP has no crypto.randomUUID().
+    await page.addInitScript(() => {
+      Object.defineProperty(window.crypto, "randomUUID", { value: undefined });
+    });
     await signIn(page, "waiter@cafe.local");
     await expect(page).toHaveURL(/\/waiter$/);
     const tableCard = page.locator("button.card").filter({ hasText: `T${fixture.tableNumber}` });

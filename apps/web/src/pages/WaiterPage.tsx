@@ -239,7 +239,15 @@ export function WaiterPage() {
     }
     if (input.method === "OTHER" && !window.confirm("Confirm that this UPI payment appears in the caf??s payment account.")) return;
     try {
-      const attempt = { ...input, idempotencyKey: crypto.randomUUID() };
+      // getRandomValues also works when a phone opens the local HTTP menu.
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+      const idempotencyKey = [
+        hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20),
+      ].join("-");
+      const attempt = { ...input, idempotencyKey };
       localStorage.setItem(paymentKey, JSON.stringify(attempt));
       setPendingPayment(attempt);
       recordPayment.mutate(attempt);
