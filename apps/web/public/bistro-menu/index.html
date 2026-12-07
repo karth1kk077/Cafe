@@ -12,8 +12,15 @@
 
         <!-- Soft Atmospheric Header Backdrop -->
         <div class="absolute inset-x-0 top-0 h-[238px] bg-gradient-to-b from-cafe-100/95 via-cafe-50/85 to-transparent pointer-events-none z-0"></div>
+        <div id="menu-koi" aria-hidden="true"></div>
 
         <header class="menu-header relative z-20 shrink-0">
+            <button type="button" id="menu-koi-toggle" class="menu-header-button menu-motion-toggle rounded-2xl bg-white/80 hover:bg-white border border-cafe-200/90 shadow-xs" aria-label="Animate koi" aria-pressed="true" title="Pause koi animation" hidden>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path class="menu-motion-pause" d="M9 5v14m6-14v14"/>
+                    <path class="menu-motion-play" d="m9 5 11 7-11 7z"/>
+                </svg>
+            </button>
             <div class="text-center">
                 <h1 class="font-display text-[22px] font-bold tracking-[0.22em] text-cafe-950 uppercase leading-none">MENU</h1>
                 <p class="text-[9.5px] uppercase tracking-[0.16em] text-cafe-700/80 font-semibold mt-1">Hyve Speciality Coffee · Alwal</p>
@@ -1206,5 +1213,6 @@
 
     </div>
 <script type="module" src="design.js"></script>
+<script type="module" src="koi.js"></script>
 </body>
 </html>

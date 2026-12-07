@@ -124,3 +124,46 @@
   line-height: 1rem;
   text-align: center;
 }
+
+#menu-koi {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+#menu-koi canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.menu-motion-toggle { grid-column: 1; color: #333; }
+.menu-motion-toggle[hidden],
+.menu-motion-toggle[aria-pressed="true"] .menu-motion-play,
+.menu-motion-toggle[aria-pressed="false"] .menu-motion-pause { display: none; }
+
+#food-grid article {
+  position: relative;
+  border-color: #d1dcd6a8;
+  background: radial-gradient(ellipse at 0% 100%, #ccdedc63 0%, transparent 50%),
+    radial-gradient(ellipse at 100% 100%, #eadbca44 0%, transparent 47%),
+    linear-gradient(166deg, #ffffffa1 0%, #ffffff29 54%, #ffffff17 100%);
+  box-shadow: inset 0 1px 2px #fff, inset 0 -2px 5px #566f641a, 0 2px 5px #333e3610;
+}
+#food-grid article::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 2px 2px 2px #ffffffbd, inset -1px -1px 2px #ffffffa3;
+  background: radial-gradient(ellipse 85% 10px at 50% 0%, #ffffffe0, transparent 83%),
+    radial-gradient(ellipse 60% 9px at 60% 100%, #ffffffb0, transparent 80%);
+}
+#food-grid article h3, #food-grid article > p, #food-grid article > div:last-child > p {
+  color: #252722;
+  text-shadow: 0 0 3px #fff, 0 0 6px #fff, 0 1px 2px #fff;
+}
+#food-grid article > p { color: #4d524e; }
