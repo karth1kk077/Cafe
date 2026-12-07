@@ -130,7 +130,26 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
   const access = await request.get("/api/staff/sessions/" + openedSession.id + "/visit-code", { headers });
   expect(access.ok()).toBeTruthy();
   const { visitCode } = await access.json();
-  await page.getByLabel("Visit code from your waiter").fill(visitCode);
+  expect(visitCode).toMatch(/^\d{4}$/);
+  const visitInput = page.getByLabel("Visit code from your waiter");
+  await expect(visitInput).toHaveAttribute("inputmode", "numeric");
+  await visitInput.focus();
+  // Desktop Chromium does not open a software keyboard. Simulate its viewport resize.
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Object.defineProperty(viewport, "height", { configurable: true, value: 430 });
+    viewport.dispatchEvent(new Event("resize"));
+  });
+  const sheet = page.getByRole("dialog", { name: "Your order" });
+  await expect.poll(async () => (await sheet.boundingBox())!.height).toBeLessThanOrEqual(430);
+  await visitInput.pressSequentially(visitCode);
+  await expect(visitInput).toBeFocused();
+  await expect(visitInput).toHaveValue(visitCode);
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Reflect.deleteProperty(viewport, "height");
+    viewport.dispatchEvent(new Event("resize"));
+  });
   await page.getByRole("button", { name: "Join visit" }).click();
   await expect(page.getByRole("button", { name: /Place order/i })).toBeEnabled();
 

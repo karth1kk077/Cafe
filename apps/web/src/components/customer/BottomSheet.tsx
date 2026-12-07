@@ -32,6 +32,7 @@ export function BottomSheet({
   footer?: ReactNode;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const onCloseRef = useRef(onClose);
   useEffect(() => {
@@ -60,18 +61,31 @@ export function BottomSheet({
     };
     window.addEventListener("popstate", onPop);
 
-    const focusTimer = window.setTimeout(() => {
-      const first = panelRef.current?.querySelector<HTMLElement>(
+    const viewport = window.visualViewport;
+    const layer = viewportRef.current;
+    function fitViewport() {
+      if (!viewport || !layer) return;
+      layer.style.setProperty("--sheet-top", `${viewport.offsetTop}px`);
+      layer.style.setProperty("--sheet-height", `${viewport.height}px`);
+    }
+    fitViewport();
+    viewport?.addEventListener("resize", fitViewport);
+    viewport?.addEventListener("scroll", fitViewport);
+
+    const panel = panelRef.current;
+    if (panel && !panel.contains(document.activeElement)) {
+      const first = panel.querySelector<HTMLElement>(
         'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
       );
-      (first ?? panelRef.current)?.focus();
-    }, 40);
+      (first ?? panel).focus({ preventScroll: true });
+    }
 
     return () => {
       active = false;
       openSheets = Math.max(0, openSheets - 1);
-      window.clearTimeout(focusTimer);
       window.removeEventListener("popstate", onPop);
+      viewport?.removeEventListener("resize", fitViewport);
+      viewport?.removeEventListener("scroll", fitViewport);
       document.body.style.overflow = previousOverflow;
       previouslyFocused?.focus?.();
       // Programmatic close (button, Escape, order placed): drop our history
@@ -112,7 +126,7 @@ export function BottomSheet({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center sm:p-4">
+    <div ref={viewportRef} className="fixed inset-x-0 top-[var(--sheet-top,0px)] z-40 flex h-[var(--sheet-height,100dvh)] items-end justify-center sm:items-center sm:p-4">
       <button
         type="button"
         aria-label="Close"
@@ -126,7 +140,7 @@ export function BottomSheet({
         aria-labelledby={titleId}
         tabIndex={-1}
         onKeyDown={handleKeyDown}
-        className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-sheet border border-line/80 bg-surface shadow-lift outline-none animate-rise sm:max-w-md sm:rounded-sheet"
+        className="relative max-h-[92%] w-full overflow-y-auto rounded-t-sheet border border-line/80 bg-surface shadow-lift outline-none animate-rise sm:max-w-md sm:rounded-sheet"
       >
         <div aria-hidden className="mx-auto mt-2 h-1 w-10 rounded-full bg-line-strong sm:hidden" />
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-surface/95 px-4 py-3 backdrop-blur">
