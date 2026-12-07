@@ -1,4 +1,4 @@
-function startMenuKoi(layer, menu, toggle) {
+export function startMenuKoi(layer, viewport, toggle, scrollContainer) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const tau = Math.PI * 2;
   const cycles = 40;
@@ -178,8 +178,8 @@ function startMenuKoi(layer, menu, toggle) {
   }
 
   function resize() {
-    width = menu.clientWidth;
-    height = menu.clientHeight;
+    width = viewport.clientWidth;
+    height = viewport.clientHeight;
     // These small, soft-edged sprites do not need a full-density phone canvas.
     if (width === 0 || height === 0) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
@@ -219,21 +219,37 @@ function startMenuKoi(layer, menu, toggle) {
     if (playing && !document.hidden) frameId = requestAnimationFrame(frame);
   }
 
-  toggle.addEventListener('click', () => {
+  function togglePlayback() {
     paused = !paused;
     syncPlayback();
-  });
-  menu.querySelector('#menu-scroll-container').addEventListener('scroll', () => {
+  }
+
+  function markScrolling() {
     scrollingUntil = performance.now() + 140;
-  }, { passive: true });
+  }
+
+  toggle.addEventListener('click', togglePlayback);
+  scrollContainer.addEventListener('scroll', markScrolling, { passive: true });
   document.addEventListener('visibilitychange', syncPlayback);
   reduced.addEventListener('change', syncPlayback);
-  new ResizeObserver(resize).observe(menu);
+  const observer = new ResizeObserver(resize);
+  observer.observe(viewport);
   resize();
   syncPlayback();
+
+  return () => {
+    cancelAnimationFrame(frameId);
+    observer.disconnect();
+    toggle.removeEventListener('click', togglePlayback);
+    scrollContainer.removeEventListener('scroll', markScrolling);
+    document.removeEventListener('visibilitychange', syncPlayback);
+    reduced.removeEventListener('change', syncPlayback);
+    fish.forEach(({canvas}) => canvas.remove());
+  };
 }
 
 const menu = document.getElementById('bistro-menu');
 const layer = document.getElementById('menu-koi');
 const toggle = document.getElementById('menu-koi-toggle');
-if (layer && menu && toggle) startMenuKoi(layer, menu, toggle);
+const scrollContainer = document.getElementById('menu-scroll-container');
+if (layer && menu && toggle && scrollContainer) startMenuKoi(layer, menu, toggle, scrollContainer);

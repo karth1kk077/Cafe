@@ -1,0 +1,117 @@
+.order-tracking {
+  --color-espresso: #252722;
+  --color-muted: #4d524e;
+  --color-cream: #f4f5f3;
+  --color-line: #d7dfda;
+  --color-line-strong: #bbc8be;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  height: 100dvh;
+  margin-inline: auto;
+  overflow: hidden;
+  color: var(--color-espresso);
+  background: linear-gradient(180deg, #f6f7f5 0, #fff 14rem);
+}
+
+.tracking-koi {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tracking-koi canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.tracking-header,
+.tracking-content,
+.tracking-footer {
+  position: relative;
+}
+
+.tracking-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem;
+  padding: max(1rem, env(safe-area-inset-top)) 0.875rem 0.75rem;
+  background: linear-gradient(180deg, #fbfcfbee, #fbfcfb82);
+}
+
+.tracking-motion {
+  grid-area: 1 / 1;
+}
+
+.tracking-motion[hidden],
+.tracking-motion[aria-pressed="true"] .tracking-play,
+.tracking-motion[aria-pressed="false"] .tracking-pause {
+  display: none;
+}
+
+.tracking-content {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow-y: auto;
+  padding: 0.5rem 0.875rem max(1rem, env(safe-area-inset-bottom));
+}
+
+.tracking-content > * {
+  flex-shrink: 0;
+}
+
+.tracking-content .card {
+  border: 1px solid #d1dcd6b0;
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(ellipse at 0% 100%, #ccdedc63, transparent 55%),
+    radial-gradient(ellipse at 100% 100%, #eadbca44, transparent 50%),
+    linear-gradient(166deg, #ffffffd1, #ffffff70);
+  box-shadow: inset 0 1px 2px #fff, inset 0 -2px 5px #566f641a, 0 2px 5px #333e3610;
+  text-shadow: 0 0 5px #fffe;
+}
+
+.tracking-symbol {
+  background: #e8f0eb;
+  color: #345449;
+}
+
+.order-tracking .btn {
+  border-radius: 1rem;
+}
+
+.order-tracking .btn-ghost {
+  background: #ffffffd6;
+  box-shadow: 0 1px 3px #333e3610;
+}
+
+.order-tracking .btn-primary,
+.order-tracking .btn-accent {
+  background: #252722;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.order-tracking .btn-primary:hover:not(:disabled),
+.order-tracking .btn-accent:hover:not(:disabled) {
+  background: #3b3f38;
+}
+
+.tracking-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-top: 1px solid #d1dcd6b0;
+  padding: 0.75rem 0.875rem max(0.75rem, env(safe-area-inset-bottom));
+  background: #fffffff2;
+  box-shadow: 0 -6px 20px -16px #333e3650;
+}

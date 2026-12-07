@@ -16,20 +16,28 @@ import { OrderCard } from "../components/customer/OrderCard";
 import { Toast, type ToastMessage, type ToastTone } from "../components/customer/Toast";
 import {
   AlertIcon,
-  BrandCupIcon,
   ClockIcon,
   ConciergeBellIcon,
   MenuBookIcon,
   ReceiptIcon,
   RefreshIcon,
 } from "../components/ui/Icon";
+import "./OrderTracking.css";
+
+interface KoiModule {
+  startMenuKoi(
+    layer: HTMLElement,
+    viewport: HTMLElement,
+    toggle: HTMLButtonElement,
+    scrollContainer: HTMLElement,
+  ): (() => void) | undefined;
+}
 
 function TrackingSkeleton() {
   return (
-    <div className="mx-auto max-w-2xl space-y-3 p-4" aria-busy="true" aria-live="polite">
-      <div className="h-20 animate-pulse rounded-card bg-line" />
-      <div className="h-40 animate-pulse rounded-card bg-line" />
-      <div className="h-40 animate-pulse rounded-card bg-line" />
+    <div className="space-y-3" aria-busy="true" aria-live="polite">
+      <div className="card h-36 motion-safe:animate-pulse" />
+      <div className="card h-40 motion-safe:animate-pulse" />
       <span className="sr-only">Loading your order…</span>
     </div>
   );
@@ -56,6 +64,30 @@ function VisitTracking({ tableCode, visitId }: { tableCode: string; visitId: str
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const previousStatuses = useRef<Map<string, OrderItemStatus>>(new Map());
   const sawOrdersOnce = useRef(false);
+  const koiLayer = useRef<HTMLDivElement>(null);
+  const koiToggle = useRef<HTMLButtonElement>(null);
+  const scrollArea = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const layer = koiLayer.current;
+    const toggle = koiToggle.current;
+    const scrollContainer = scrollArea.current;
+    if (!layer || !toggle || !scrollContainer) return;
+
+    let mounted = true;
+    let stopKoi: (() => void) | undefined;
+    const script = new URL(`${import.meta.env.BASE_URL}bistro-menu/koi.js`, window.location.origin).href;
+    void import(/* @vite-ignore */ script)
+      .then(({ startMenuKoi }: KoiModule) => {
+        if (mounted) stopKoi = startMenuKoi(layer, layer, toggle, scrollContainer);
+      })
+      .catch((error: unknown) => console.warn("Could not load the koi animation", error));
+
+    return () => {
+      mounted = false;
+      stopKoi?.();
+    };
+  }, []);
 
   const showToast = useCallback((text: string, tone: ToastTone = "success") => {
     setToast({ id: Date.now(), text, tone });
@@ -192,55 +224,46 @@ function VisitTracking({ tableCode, visitId }: { tableCode: string; visitId: str
       sum + order.items.filter((item) => item.status !== "SERVED" && item.status !== "CANCELLED").length,
     0
   );
-
-
-
   return (
-    <div className="min-h-screen bg-cream pb-28">
-      <header className="topbar sticky top-0 z-20 px-4 pb-3 pt-safe">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="brand-mark brand-mark-sm">
-              <BrandCupIcon size={18} />
-            </span>
-            <div className="min-w-0">
-              <h1 className="display truncate text-xl font-semibold leading-tight">Your order</h1>
-              <span className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[0.64rem] font-semibold uppercase tracking-[0.14em] text-white/70">
-                Table {visit?.session.table.number ?? "…"}
-              </span>
-            </div>
-          </div>
-          <div className="flex shrink-0 gap-2">
-            <button
-              type="button"
-              className="btn btn-ghost btn-icon !min-h-10 !border-white/20 !bg-white/10 !text-white"
-              aria-label="Refresh order"
-              onClick={refreshAll}
-            >
-              <RefreshIcon size={17} />
-            </button>
-            <Link
-              to={`/t/${tableCode}`}
-              className="btn btn-ghost !min-h-10 !border-white/20 !bg-white/10 !px-3 !text-white text-sm"
-            >
-              <MenuBookIcon size={16} />
-              Menu
-            </Link>
-          </div>
+    <div className="order-tracking">
+      <div ref={koiLayer} className="tracking-koi" aria-hidden="true" />
+      <header className="tracking-header">
+        <button
+          ref={koiToggle}
+          type="button"
+          className="btn btn-ghost btn-icon tracking-motion justify-self-start"
+          aria-label="Animate koi"
+          aria-pressed="true"
+          hidden
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path className="tracking-pause" d="M9 5v14m6-14v14" />
+            <path className="tracking-play" d="m9 5 11 7-11 7z" />
+          </svg>
+        </button>
+        <div className="col-start-2 row-start-1 text-center">
+          <h1 className="display text-xl font-bold uppercase leading-tight tracking-[0.18em]">Your order</h1>
+          {visit && <p className="mt-1 text-xs font-semibold text-muted">Table {visit.session.table.number}</p>}
         </div>
+        <Link to={`/t/${tableCode}`} className="btn btn-ghost col-start-3 row-start-1 justify-self-end !gap-1.5 !px-2.5 text-xs">
+          <MenuBookIcon size={16} />
+          Menu
+        </Link>
       </header>
 
-      <main className="mx-auto max-w-2xl space-y-3 p-3">
+      <main ref={scrollArea} className="tracking-content">
         <section className="card flex items-center gap-3 p-4">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-cream-deep text-copper ring-1 ring-line">
-            <ClockIcon size={20} />
+          <span className="tracking-symbol grid h-10 w-10 shrink-0 place-items-center rounded-full">
+            <ClockIcon size={18} />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="text-[0.66rem] font-bold uppercase tracking-[0.14em] text-muted">Status</div>
-            <div className="display text-lg font-semibold leading-tight">
+            <p className="text-xs font-semibold text-muted">
+              {orders.length} {orders.length === 1 ? "order" : "orders"}
+            </p>
+            <h2 className="display text-lg font-semibold leading-tight">
               {sessionStatus ? STATUS_COPY[sessionStatus] ?? sessionStatus.replace("_", " ") : "No open session"}
-            </div>
-            <p className="mt-0.5 text-sm text-muted">
+            </h2>
+            <p className="mt-1 text-sm text-muted">
               {activeDishes > 0
                 ? `${activeDishes} ${activeDishes === 1 ? "dish" : "dishes"} still on the way`
                 : orders.length
@@ -248,9 +271,14 @@ function VisitTracking({ tableCode, visitId }: { tableCode: string; visitId: str
                   : "Place an order from the menu to get started."}
             </p>
           </div>
-          <span className="badge badge-plain shrink-0 bg-cream text-espresso">
-            {orders.length} {orders.length === 1 ? "order" : "orders"}
-          </span>
+          <button
+            type="button"
+            className="btn btn-ghost btn-icon shrink-0"
+            aria-label="Refresh order"
+            onClick={refreshAll}
+          >
+            <RefreshIcon size={17} />
+          </button>
         </section>
 
         {ordersQuery.isLoading && <TrackingSkeleton />}
@@ -278,7 +306,7 @@ function VisitTracking({ tableCode, visitId }: { tableCode: string; visitId: str
 
         {!ordersQuery.isLoading && !orders.length && !bill && !ordersQuery.error && (
           <div className="card p-8 text-center">
-            <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-cream-deep text-copper/70">
+            <span className="tracking-symbol mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full">
               <MenuBookIcon size={26} />
             </span>
             <p className="display text-lg font-semibold">Nothing ordered yet</p>
@@ -305,7 +333,7 @@ function VisitTracking({ tableCode, visitId }: { tableCode: string; visitId: str
       </main>
 
       {sessionStatus === "ACTIVE" && (
-        <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-line bg-surface p-3 pb-safe shadow-[0_-10px_30px_-24px_rgb(43_29_20/0.5)]">
+        <footer className="tracking-footer">
           <button
             type="button"
             className="btn btn-ghost flex-1"
@@ -324,28 +352,28 @@ function VisitTracking({ tableCode, visitId }: { tableCode: string; visitId: str
             <ReceiptIcon size={16} />
             {requestBill.isPending ? "Requesting…" : "Request bill"}
           </button>
-        </div>
+        </footer>
       )}
 
       {sessionStatus === "BILL_REQUESTED" && (
-        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-center gap-2 border-t border-line bg-amber-soft p-3 pb-safe text-center text-sm font-semibold text-amber-ink">
-          <AlertIcon size={16} />
+        <footer className="tracking-footer justify-center text-sm font-semibold">
+          <AlertIcon size={16} className="shrink-0" />
           Bill requested. A team member will be with you shortly.
-        </div>
+        </footer>
       )}
       {sessionStatus === "PAYMENT_PENDING" && (
-        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-center gap-2 border-t border-line bg-amber-soft p-3 pb-safe text-center text-sm font-semibold text-amber-ink">
-          <ClockIcon size={16} />
+        <footer className="tracking-footer justify-center text-sm font-semibold">
+          <ClockIcon size={16} className="shrink-0" />
           Payment in progress. Please wait for a team member to confirm.
-        </div>
+        </footer>
       )}
       {sessionStatus === "CLOSED" && (
-        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-line bg-surface p-3 pb-safe">
+        <footer className="tracking-footer justify-between">
           <span className="text-sm text-muted">This table is closed. Thank you!</span>
           <Link to={`/t/${tableCode}`} className="btn btn-ghost !min-h-10 text-sm">
             Order again
           </Link>
-        </div>
+        </footer>
       )}
 
       <Toast toast={toast} onDismiss={() => setToast(null)} className="bottom-24" />

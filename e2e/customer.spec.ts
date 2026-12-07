@@ -197,12 +197,21 @@ test("customer scans QR, orders in one tap, and tracks the order at 360px", asyn
   await secondDevice.close();
 
   // Tracking screen shows the live stepper and the running bill.
+  await expect(menu.locator("#menu-koi canvas")).toHaveCount(8);
   await menu.getByRole("button", { name: "Review order", exact: true }).click();
   await page.getByRole("dialog").getByRole("link", { name: "Track orders" }).click();
   await expect(page).toHaveURL(new RegExp(`/t/${tableToken}/orders`));
   await expect(page.getByRole("heading", { name: "Your order" })).toBeVisible();
   await expect(page.getByText(itemName).first()).toBeVisible();
   await expect(page.getByText("Ordered", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Running total" })).toBeVisible();
+  await expect(page.locator(".tracking-koi canvas")).toHaveCount(8);
+  const koiToggle = page.getByRole("button", { name: "Animate koi" });
+  await expect(koiToggle).toHaveAttribute("aria-pressed", "true");
+  await koiToggle.click();
+  await expect(koiToggle).toHaveAttribute("aria-pressed", "false");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(koiToggle).toBeHidden();
 
   // Staff status changes reach the customer over the socket and announce once.
   const item = await prisma.orderItem.findFirstOrThrow({ where: { order: { tableId }, menuItemId } });
