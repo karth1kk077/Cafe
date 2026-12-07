@@ -13,8 +13,8 @@ export interface CustomerSessionClaim {
 // Staff can recover the same code for a running visit without storing a secret
 // on a table or session row that another response might serialize.
 export function visitCodeFor(sessionId: string): string {
-  return createHmac("sha256", config.JWT_SECRET).update("guest-visit:" + sessionId)
-    .digest("hex").slice(0, 16).toUpperCase();
+  const digest = createHmac("sha256", config.JWT_SECRET).update("guest-visit:" + sessionId).digest();
+  return String(digest.readUInt32BE(0) % 10_000).padStart(4, "0");
 }
 
 export function matchesVisitCode(sessionId: string, code: string): boolean {

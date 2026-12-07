@@ -927,6 +927,7 @@ describe("visit authorization", () => {
   it("admits multiple guests with the current visit code and keeps the old receipt isolated", async () => {
     const first = await openOrderable();
     const code = await visitCode(first.sessionId);
+    expect(code).toMatch(/^\d{4}$/);
     const secondPhone = await joinVisit(code);
     expect(secondPhone.status).toBe(200);
     expect(secondPhone.body.session.id).toBe(first.sessionId);
@@ -934,7 +935,10 @@ describe("visit authorization", () => {
     expect(order.status).toBe(201);
     await closeSessionClean(first.sessionId);
     const next = await openOrderable();
-    expect((await joinVisit(code)).status).toBe(401);
+    const nextCode = await visitCode(next.sessionId);
+    const wrongCode = code !== nextCode ? code : nextCode === "0000" ? "0001" : "0000";
+    expect((await joinVisit(wrongCode)).status).toBe(401);
+    expect((await joinVisit("ABCD")).status).toBe(422);
     expect((await request(app).post("/api/public/tables/" + tableToken + "/session").send({})).status).toBe(422);
     const receipt = await request(app).get("/api/public/sessions/" + first.sessionId + "/bill")
       .set("x-session-token", first.token);

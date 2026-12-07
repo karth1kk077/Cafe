@@ -360,7 +360,8 @@ function TableMenu({ tableCode }: { tableCode: string }) {
             <label className="block text-sm" htmlFor="visit-code">Visit code from your waiter</label>
             <div className="flex gap-2">
               <input className="input min-w-0 flex-1" id="visit-code" value={visitCode} autoComplete="off"
-                autoCapitalize="characters" maxLength={32} onChange={(event) => setVisitCode(event.target.value)} required />
+                inputMode="numeric" pattern="[0-9]{4}" maxLength={4}
+                onChange={(event) => setVisitCode(event.target.value.replace(/\D/g, ""))} required />
               <button className="btn btn-ghost" disabled={joinVisit.isPending || orderMutation.isPending}>Join visit</button>
             </div>
             {checkout && <button type="button" className="btn btn-ghost text-xs" disabled={orderMutation.isPending}

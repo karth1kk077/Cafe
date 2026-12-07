@@ -52,6 +52,17 @@ const visitJoinLimiter = rateLimit({
   message: { error: { code: "RATE_LIMITED", message: "Too many requests. Please slow down." } },
 });
 
+// Apply a shared attempt budget across phones because visit codes are short.
+const tableVisitJoinLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  keyGenerator: (req) => String(req.params.tableCode),
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: { code: "RATE_LIMITED", message: "Too many attempts at this table. Please wait and try again." } },
+});
+
 publicRouter.get(
   "/menu",
   asyncHandler(async (_req, res) => {
@@ -72,6 +83,7 @@ publicRouter.get(
 publicRouter.post(
   "/tables/:tableCode/session",
   visitJoinLimiter,
+  tableVisitJoinLimiter,
   asyncHandler(async (req, res) => {
     const { visitCode } = JoinVisitSchema.parse(req.body);
     const session = await joinVisit(String(req.params.tableCode), visitCode);

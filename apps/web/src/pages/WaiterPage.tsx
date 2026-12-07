@@ -538,7 +538,7 @@ export function WaiterPage() {
                 </div>
 
                 {activeVisitId && (
-                  <div className="card p-3 text-sm">Guest visit code <strong className="font-mono">{access?.visitCode.match(/.{1,4}/g)?.join(" ") ?? "?"}</strong></div>
+                  <div className="card p-3 text-sm">Guest visit code <strong className="font-mono">{access?.visitCode ?? "?"}</strong></div>
                 )}
                 {selected.sessions[0].status === "PENDING" && (
                   <button

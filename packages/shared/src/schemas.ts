@@ -38,8 +38,7 @@ export const CreateOrderSchema = z.object({
 });
 
 export const JoinVisitSchema = z.object({
-  visitCode: z.string().max(32).transform((value) => value.replace(/[ -]/g, "").toUpperCase())
-    .pipe(z.string().regex(/^[0-9A-F]{16}$/, "Enter the 16-character visit code from your waiter")),
+  visitCode: z.string().trim().regex(/^\d{4}$/, "Enter the 4-digit visit code from your waiter"),
 });
 
 export const LoginSchema = z.object({
