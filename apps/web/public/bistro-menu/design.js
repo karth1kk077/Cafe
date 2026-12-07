@@ -30,6 +30,7 @@
   let ignorePointerClick = false;
   let focusAfterMotion = false;
   let displayedCategory;
+  let menuReveal;
 
   function measureArc() {
     const radiusX = arcRadiusX * width / arcWidth;
@@ -144,6 +145,7 @@
 
   function displayCategory(category) {
     if (category === displayedCategory) return;
+    const changedCategory = displayedCategory !== undefined;
     displayedCategory = category;
     categoryPills.forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.cat === category));
@@ -153,6 +155,14 @@
     });
     emptyCategory.hidden = menuCards.some(card => !card.hidden);
     menuScroll.scrollTop = 0;
+    menuReveal?.cancel();
+    if (changedCategory && !reducedMotion.matches) {
+      // Fade the visible menu area in place after the wheel settles.
+      menuReveal = menuScroll.animate?.(
+        [{ opacity: 0.6 }, { opacity: 1 }],
+        { duration: 180, easing: 'ease-out' },
+      );
+    }
   }
 
   categoryArch.addEventListener('pointerdown', event => {
