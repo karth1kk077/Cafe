@@ -22,6 +22,7 @@ import {
   ReceiptIcon,
   RefreshIcon,
 } from "../components/ui/Icon";
+import "../components/ui/MenuTheme.css";
 import "./OrderTracking.css";
 
 interface KoiModule {
@@ -225,7 +226,7 @@ function VisitTracking({ tableCode, visitId }: { tableCode: string; visitId: str
     0
   );
   return (
-    <div className="order-tracking">
+    <div className="menu-theme order-tracking">
       <div ref={koiLayer} className="tracking-koi" aria-hidden="true" />
       <header className="tracking-header">
         <button

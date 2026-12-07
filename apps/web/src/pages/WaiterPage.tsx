@@ -17,6 +17,8 @@ import {
   RefreshIcon,
   UtensilsIcon,
 } from "../components/ui/Icon";
+import "../components/ui/MenuTheme.css";
+import "./StaffDashboard.css";
 
 interface Table {
   id: string;
@@ -294,28 +296,28 @@ export function WaiterPage() {
   );
 
   return (
-    <div className="min-h-screen bg-cream">
-      <header className="topbar sticky top-0 z-20 px-4 pb-3 pt-safe">
-        <div className="flex items-center justify-between gap-3">
+    <div className="menu-theme staff-dashboard min-h-dvh">
+      <header className="staff-toolbar sticky top-0 z-20">
+        <div className="staff-header mx-auto max-w-5xl px-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="brand-mark brand-mark-sm">
+            <span className="staff-symbol">
               <ConciergeBellIcon size={18} />
             </span>
             <div className="min-w-0">
-              <div className="display truncate text-lg font-bold leading-tight">Waiter Dashboard</div>
-              <div className="truncate text-xs text-white/60">{user?.name}</div>
+              <h1 className="display staff-title">Waiter Dashboard</h1>
+              <div className="truncate text-xs text-muted">{user?.name}</div>
             </div>
           </div>
           <div className="flex shrink-0 gap-2">
             <button
-              className="btn btn-ghost btn-icon !min-h-10 !border-white/20 !bg-white/10 !text-white"
+              className="btn btn-ghost btn-icon"
               aria-label="Refresh dashboard"
               onClick={() => { refetch(); refetchReady(); }}
             >
               <RefreshIcon size={17} />
             </button>
             <button
-              className="btn btn-ghost btn-icon !min-h-10 !border-white/20 !bg-white/10 !text-white"
+              className="btn btn-ghost btn-icon"
               aria-label="Sign out"
               onClick={() => { void logout().then(() => { location.href = "/login"; }); }}
             >
@@ -325,15 +327,15 @@ export function WaiterPage() {
         </div>
       </header>
       {pendingPayment && (
-        <div className="flex items-center justify-between gap-2 border-b border-line bg-amber-soft p-3 text-sm">
+        <div className="staff-alert mx-auto mt-3 flex max-w-5xl items-center justify-between gap-2 text-sm">
           <span>Confirm the previous {formatMoney(pendingPayment.amountMinor)} payment.</span>
           <button className="btn btn-ghost" disabled={recordPayment.isPending} onClick={() => recordPayment.mutate(pendingPayment)}>Retry payment</button>
         </div>
       )}
 
       {(billRequested.length > 0 || active.length > 0) && (
-        <div className="border-b border-line bg-amber-soft px-4 py-2.5">
-          <div className="mx-auto max-w-5xl space-y-1.5">
+        <div className="staff-alert mx-auto mt-3 max-w-5xl">
+          <div className="space-y-1.5">
             {billRequested.map((t) => (
               <div key={t.id} className="flex items-center gap-2 text-sm font-semibold text-amber-ink">
                 <ReceiptIcon size={16} className="shrink-0" />
@@ -362,7 +364,7 @@ export function WaiterPage() {
         </div>
       )}
 
-      <div className="mx-auto max-w-5xl px-4 pb-10">
+      <main className="mx-auto max-w-5xl px-4 pb-10">
         {/* Ready dish pickup queue (spec 8.2). */}
         <section className="pt-5">
           <h2 className="section-label mb-3">
@@ -442,13 +444,13 @@ export function WaiterPage() {
               return (
                 <button
                   key={t.id}
-                  className={`card card-interactive p-3.5 ${
-                    t.status === "BILL_REQUESTED" ? "border-amber-ink/50" : ""
+                  className={`card staff-table-card min-w-0 p-3.5 text-left ${
+                    t.status === "BILL_REQUESTED" ? "staff-table-requested" : ""
                   }`}
                   onClick={() => setSelectedTableId(t.id)}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="display min-w-0 truncate text-lg font-bold leading-none">T{t.number}</div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+                    <div className="display min-w-0 truncate text-lg font-bold leading-tight">T{t.number}</div>
                     <span
                       className={`badge shrink-0 ${
                         session?.status === "PENDING"
@@ -475,11 +477,11 @@ export function WaiterPage() {
             })}
           </div>
         </section>
-      </div>
+      </main>
 
       {selected && (
         <div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 backdrop-blur-[2px] sm:items-center"
+          className="fixed inset-0 z-40 flex items-end justify-center bg-stone-950/35 backdrop-blur-[2px] sm:items-center"
           onClick={() => {
             setSelectedTableId(null);
             setActionError("");
@@ -489,7 +491,7 @@ export function WaiterPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="table-sheet-title"
-            className="animate-rise max-h-[90dvh] w-full overflow-y-auto rounded-t-[var(--radius-sheet)] bg-surface p-4 pb-safe shadow-lift sm:max-w-md sm:rounded-[var(--radius-sheet)]"
+            className="staff-sheet animate-rise max-h-[90dvh] w-full overflow-y-auto rounded-t-[var(--radius-sheet)] p-4 pb-safe shadow-lift sm:max-w-md sm:rounded-[var(--radius-sheet)]"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="mb-3 flex items-start justify-between gap-3">

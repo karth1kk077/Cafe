@@ -13,6 +13,8 @@ import {
   RefreshIcon,
   UtensilsIcon,
 } from "../components/ui/Icon";
+import "../components/ui/MenuTheme.css";
+import "./StaffDashboard.css";
 
 interface KitchenOrder {
   id: string;
@@ -173,69 +175,73 @@ export function KitchenPage() {
     .filter((o) => o.items.length > 0);
 
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="menu-theme staff-dashboard min-h-dvh">
       {/* Header + filter bar stick together so they never overlap, whatever
           the header's height ends up being. */}
-      <div className="sticky top-0 z-20">
-        <header className="topbar px-4 pb-3 pt-safe">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="brand-mark brand-mark-sm">
-                <UtensilsIcon size={18} />
-              </span>
-              <div className="min-w-0">
-                <div className="display text-lg font-bold leading-tight">Kitchen</div>
-                <div className="truncate text-xs text-white/60">{user?.name}</div>
-              </div>
+      <div className="staff-toolbar sticky top-0 z-20">
+        <header className="staff-header mx-auto max-w-7xl px-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="staff-symbol">
+              <UtensilsIcon size={18} />
+            </span>
+            <div className="min-w-0">
+              <h1 className="display staff-title">Kitchen</h1>
+              <div className="truncate text-xs text-muted">{user?.name}</div>
             </div>
-            <div className="flex shrink-0 gap-2">
-              {!soundReady ? (
-                <button className="btn btn-accent text-xs" onClick={enableSound}>
-                  <BellIcon size={15} />
-                  Enable sound
-                </button>
-              ) : (
-                <button
-                  className={`chip ${soundOn ? "!bg-forest text-white" : "bg-white/10 text-white/70"}`}
-                  onClick={() => setSoundOn((s) => !s)}
-                >
-                  {soundOn ? <BellIcon size={14} /> : <BellOffIcon size={14} />}
-                  {soundOn ? "On" : "Off"}
-                </button>
-              )}
-              <button
-                className="btn btn-ghost btn-icon !min-h-10 !border-white/20 !bg-white/10 !text-white"
-                aria-label="Sign out"
-                onClick={() => { void logout().then(() => { location.href = "/login"; }); }}
-              >
-                <LogOutIcon size={17} />
+          </div>
+          <div className="flex shrink-0 gap-2">
+            {!soundReady ? (
+              <button className="btn btn-accent !gap-1.5 !px-2.5 text-xs sm:!px-4" aria-label="Enable sound" onClick={enableSound}>
+                <BellIcon size={15} />
+                <span className="sm:hidden">Sound</span>
+                <span className="hidden sm:inline">Enable sound</span>
               </button>
-            </div>
+            ) : (
+              <button
+                className={`btn btn-sm text-xs ${soundOn ? "btn-primary !bg-forest" : "btn-ghost"}`}
+                aria-label="Order sound"
+                aria-pressed={soundOn}
+                onClick={() => setSoundOn((s) => !s)}
+              >
+                {soundOn ? <BellIcon size={14} /> : <BellOffIcon size={14} />}
+                {soundOn ? "On" : "Off"}
+              </button>
+            )}
+            <button
+              className="btn btn-ghost btn-icon"
+              aria-label="Sign out"
+              onClick={() => { void logout().then(() => { location.href = "/login"; }); }}
+            >
+              <LogOutIcon size={17} />
+            </button>
           </div>
         </header>
 
-        <nav className="flex items-center gap-2 overflow-x-auto border-b border-line bg-surface/95 px-3 py-2">
-          {FILTERS.map((f) => (
-            <button
-              key={f.key}
-              className={`chip whitespace-nowrap ${filter === f.key ? "!bg-espresso text-white" : "bg-cream text-espresso"}`}
-              onClick={() => setFilter(f.key)}
-            >
-              {f.label}
-            </button>
-          ))}
-          <button className="btn btn-ghost btn-sm ml-auto shrink-0" aria-label="Refresh orders" onClick={() => refetch()}>
+        <nav aria-label="Order filters" className="mx-auto flex max-w-7xl items-center gap-2 px-4 pb-3">
+          <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto p-1 -m-1 sm:gap-2">
+            {FILTERS.map((f) => (
+              <button
+                key={f.key}
+                className={`chip shrink-0 whitespace-nowrap ${filter === f.key ? "bg-espresso text-white" : "bg-white text-espresso"}`}
+                aria-pressed={filter === f.key}
+                onClick={() => setFilter(f.key)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <button className="btn btn-ghost btn-icon shrink-0 sm:!px-3" aria-label="Refresh orders" onClick={() => refetch()}>
             <RefreshIcon size={15} />
             <span className="hidden sm:inline">Refresh</span>
           </button>
         </nav>
       </div>
 
-      <main className="grid gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3">
+      <main className="mx-auto grid max-w-7xl items-start gap-4 px-4 py-5 sm:grid-cols-2 lg:grid-cols-3">
         {!orders.length && (
           <div className="card col-span-full p-10 text-center">
-            <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-cream-deep text-copper/70">
-              <UtensilsIcon size={26} />
+            <span className="staff-symbol mx-auto mb-3">
+              <UtensilsIcon size={20} />
             </span>
             <p className="display text-lg font-semibold">No dishes in this view</p>
             <p className="mt-1 text-sm text-muted">New orders will appear here as they arrive.</p>
@@ -244,10 +250,10 @@ export function KitchenPage() {
         {orders.map((o) => {
           const mins = minutesSince(o.createdAt);
           return (
-            <div key={o.id} className="card p-3">
+            <div key={o.id} className="card p-4">
               <div className="flex justify-between items-start gap-2">
                 <div>
-                  <div className="display text-xl font-bold">Table {o.table.number}</div>
+                  <h2 className="display text-xl font-bold">Table {o.table.number}</h2>
                   <div className="text-xs text-muted">{o.orderNumber}</div>
                 </div>
                 <div className="text-right">
